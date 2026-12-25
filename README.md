@@ -114,7 +114,7 @@ ForgeCore inventories sources and settings, evaluates configurable rules, ranks 
 
 ForgeBench runs equivalent tasks in four modes: a baseline, Skills, MCP and the full combination. It records exact-label accuracy, false positives, patch criteria, compiler type-checks where applicable, actual tool calls, available token counts and elapsed time. The runner accepts loopback inference endpoints and bundled fixtures.
 
-In the [32-trial local suite](Benchmarks/Results/local-suite.json), Qwen 3.5 9B passed five of eight tasks in each mode. The MCP and full modes both passed the separate accessibility smoke, and accumulated more tokens and time in the full suite. See the [methodology and measured results](Benchmarks/README.md).
+In the [v0.2.0 local suite](Benchmarks/Results/v0.2.0-suite.json), the MCP and full configurations passed seven of eight tasks each, up from five in the [rescored v0.1.0 answers](Benchmarks/Results/v0.1.0-rescored.json). Both runs used Qwen 3.5 9B and the same task prompts and scoring rubrics. Tool-enabled runs used more aggregate prompt tokens. [Methodology and measured results](Benchmarks/README.md)
 
 ## Documentation
 

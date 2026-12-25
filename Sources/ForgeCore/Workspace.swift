@@ -75,7 +75,7 @@ public struct Workspace: Sendable {
                 continue
             }
             guard values?.isRegularFile == true else { continue }
-            let names = ["Package.resolved", "project.pbxproj", "contents.xcworkspacedata"]
+            let names = ["Package.resolved", "project.pbxproj", "project.xcproj", "contents.xcworkspacedata"]
             let extensions = ["swift", "xcconfig", "xcprivacy", "entitlements", "xcstrings", "strings", "plist"]
             guard names.contains(file.lastPathComponent) || extensions.contains(file.pathExtension) else { continue }
             if paths.count == configuration.maxFiles { return (paths.sorted(), true) }

@@ -266,10 +266,8 @@ private extension Syntax {
                     if let guardStatement = item.item.as(GuardStmtSyntax.self) { mergeConditions(guardStatement.conditions) }
                 }
             }
-            let attributes = node.as(FunctionDeclSyntax.self)?.attributes ?? node.as(StructDeclSyntax.self)?.attributes
-                ?? node.as(ClassDeclSyntax.self)?.attributes ?? node.as(VariableDeclSyntax.self)?.attributes
-                ?? node.as(ExtensionDeclSyntax.self)?.attributes ?? node.as(EnumDeclSyntax.self)?.attributes
-            for attribute in attributes ?? [] {
+            let attributes = node.asProtocol(WithAttributesSyntax.self)?.attributes ?? []
+            for attribute in attributes {
                 if let declaration = attribute.as(AttributeSyntax.self),
                    declaration.attributeName.trimmedDescription == "available" {
                     merge(declaration.trimmedDescription)

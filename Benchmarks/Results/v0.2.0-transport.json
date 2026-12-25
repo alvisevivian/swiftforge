@@ -1,0 +1,97 @@
+{
+  "project": "TrailLog",
+  "tool": "audit_project",
+  "samples_per_version": 8,
+  "baseline": {
+    "cold": {
+      "bytes": 10176,
+      "milliseconds": 9.77,
+      "findings": 5
+    },
+    "warm_samples": [
+      {
+        "bytes": 10176,
+        "milliseconds": 2.182,
+        "findings": 5
+      },
+      {
+        "bytes": 10176,
+        "milliseconds": 1.895,
+        "findings": 5
+      },
+      {
+        "bytes": 10176,
+        "milliseconds": 1.616,
+        "findings": 5
+      },
+      {
+        "bytes": 10176,
+        "milliseconds": 1.725,
+        "findings": 5
+      },
+      {
+        "bytes": 10176,
+        "milliseconds": 1.549,
+        "findings": 5
+      },
+      {
+        "bytes": 10176,
+        "milliseconds": 1.614,
+        "findings": 5
+      },
+      {
+        "bytes": 10176,
+        "milliseconds": 1.723,
+        "findings": 5
+      }
+    ],
+    "warm_median_ms": 1.723,
+    "warm_median_bytes": 10176
+  },
+  "candidate": {
+    "cold": {
+      "bytes": 5988,
+      "milliseconds": 31.944,
+      "findings": 5
+    },
+    "warm_samples": [
+      {
+        "bytes": 5988,
+        "milliseconds": 2.3,
+        "findings": 5
+      },
+      {
+        "bytes": 5988,
+        "milliseconds": 1.938,
+        "findings": 5
+      },
+      {
+        "bytes": 5988,
+        "milliseconds": 1.573,
+        "findings": 5
+      },
+      {
+        "bytes": 5988,
+        "milliseconds": 1.796,
+        "findings": 5
+      },
+      {
+        "bytes": 5988,
+        "milliseconds": 1.746,
+        "findings": 5
+      },
+      {
+        "bytes": 5988,
+        "milliseconds": 1.841,
+        "findings": 5
+      },
+      {
+        "bytes": 5988,
+        "milliseconds": 1.628,
+        "findings": 5
+      }
+    ],
+    "warm_median_ms": 1.796,
+    "warm_median_bytes": 5988
+  }
+}

@@ -51,3 +51,20 @@ The same model ran all eight tasks once per mode, with reasoning effort `none` a
 | Full | 5/8 | 1/3 | 1/3 | 1 | 1 | 13 | 22,917 / 957 | 121.41 s |
 
 Invalid output counts as a failed task and is excluded from false-positive counting. Every mode passed five tasks. The tool-enabled modes consumed more tokens and elapsed time in this run. More repetitions and models are needed for conclusions beyond these fixtures.
+
+## v0.2.0 matched replay
+
+The replay used the same eight fixtures, task prompts, labels, patch criteria, four configurations, Qwen 3.5 9B model, output budget, reasoning setting and request timeout. The updated skill text and MCP evidence are the interventions. We also retained the historical answers and rescored them using the same evaluator as the replay. The compiler now shares its module cache within each evaluation run and records errors, with a 60-second timeout. The original measurements remain available above.
+
+| Mode | v0.1.0 rescored | v0.2.0 passed | v0.2.0 patches type-checked | Old → new prompt tokens | Old → new calls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 5/8 | 5/8 | 2/3 | 1,736 → 1,736 | 0 → 0 |
+| Skills | 5/8 | 5/8 | 3/3 | 3,336 → 3,672 | 0 → 0 |
+| MCP | 5/8 | 7/8 | 3/3 | 15,215 → 20,483 | 8 → 10 |
+| Full | 5/8 | 7/8 | 3/3 | 22,917 → 29,791 | 13 → 15 |
+
+The MCP mode recovered the navigation and pagination tasks. The full mode recovered navigation and the empty state. The remaining failed tasks were the empty state for MCP alone and architecture for the full mode. These counts describe one matched replay and do not establish a model-wide gain.
+
+A separate transport check called the same MCP audit repeatedly on TrailLog. The compact response contained the same five findings while reducing the serialized result from 10,176 to 5,988 bytes, about 41%. Model prompt usage still increased in the suite. Response bytes, tool calls and model tokens measure different parts of the interaction.
+
+[Replay](Results/v0.2.0-suite.json) · [Historical reevaluation](Results/v0.1.0-rescored.json) · [Transport samples](Results/v0.2.0-transport.json)

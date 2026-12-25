@@ -228,3 +228,20 @@ private func withFixture(_ files: [String: String], body: (URL, Workspace) throw
         #expect(findings.filter { $0.rule.id == "platform.api" }.map(\.location.line) == [6])
     }
 }
+
+@Test func xcodeJSONProjectWithTrailingCommasIsInventoried() throws {
+    try withFixture(["Native.xcodeproj/project.xcproj": """
+        {
+          "configurations": ["Debug", "Release",],
+          "build-settings": {"MACOSX_DEPLOYMENT_TARGET": "14.2",},
+          "targets": [{"name": "Native", "dependencies": ["Support",],},],
+          "files": [{"path": "Native.swift", "target-membership": ["Native/compile-sources"],},],
+        }
+        """, "Native.swift": "struct Native {}"]) { _, workspace in
+        var engine = Engine(workspace: workspace)
+        let audit = try engine.audit()
+        #expect(audit.project.kinds == ["Xcode project"])
+        #expect(audit.project.platforms.contains { $0.name == "macOS" && $0.deployment == "14.2" })
+        #expect(audit.project.configurations == ["Debug", "Release"])
+    }
+}

@@ -80,11 +80,13 @@ private struct TerminalDashboard {
             write("\u{1B}[?25h\u{1B}[?1049l")
         }
         try refresh(animated: true)
+        var redraw = true
         while true {
             let size = dimensions()
-            render(size: size)
+            if redraw || size != frameSize { render(size: size) }
             guard let key = readKey() else { break }
-            if key.isEmpty { continue }
+            redraw = !key.isEmpty
+            if !redraw { continue }
             if key == "\u{3}" || key == "\u{4}" { break }
             if let pendingSkill {
                 self.pendingSkill = nil

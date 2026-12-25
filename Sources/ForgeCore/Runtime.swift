@@ -11,13 +11,13 @@ struct XcodeSelection {
             throw ForgeError.message("Select an Xcode scheme and destination explicitly.")
         }
         let files = try workspace.inventory(deadline: Date().addingTimeInterval(10)).paths
-        let candidates = files.compactMap { path -> String? in
-            if path.hasSuffix(".xcodeproj/project.pbxproj") ||
+        let candidates = Set(files.compactMap { path -> String? in
+            if path.hasSuffix(".xcodeproj/project.pbxproj") || path.hasSuffix(".xcodeproj/project.xcproj") ||
                 (path.hasSuffix(".xcworkspace/contents.xcworkspacedata") && !path.contains(".xcodeproj/")) {
                 return (path as NSString).deletingLastPathComponent
             }
             return nil
-        }
+        }).sorted()
         var command = ["/usr/bin/xcrun", "xcodebuild"]
         if let selected = container ?? (candidates.count == 1 ? candidates.first : nil) {
             guard candidates.contains(selected) else { throw ForgeError.message("Select a detected Xcode container.") }

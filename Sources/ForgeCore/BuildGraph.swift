@@ -58,15 +58,32 @@ public struct BuildGraph: Codable, Sendable {
         let result = try LocalTool.run(selection.arguments + ["-showBuildSettings", "-json"], at: workspace.root,
                                        timeout: 50, outputLimit: 6_000_000, stdoutOnly: true)
         let settings = try result.decode([XcodeSettings].self, using: "Xcode effective build settings")
-        let projectPaths = Set(settings.compactMap { row -> String? in
-            guard let path = row.buildSettings["PROJECT_FILE_PATH"] else { return nil }
-            return workspace.relativePath(URL(fileURLWithPath: path).appendingPathComponent("project.pbxproj"))
+        if settings.isEmpty {
+            guard workspace.text(at: "Package.swift") != nil else {
+                throw ForgeError.message("Xcode returned no effective target settings for the selected scheme and destination.")
+            }
+            let package = try swiftPM(workspace)
+            return BuildGraph(provider: package.provider, targets: package.targets,
+                              notes: ["Xcode returned no effective settings for this package scheme. Target membership comes from SwiftPM."])
+        }
+        let projects = Set(settings.compactMap { row -> String? in
+            guard let path = row.buildSettings["PROJECT_FILE_PATH"],
+                  let relative = workspace.relativePath(URL(fileURLWithPath: path)) else { return nil }
+            return relative
         })
         var declarations: [String: XcodeDeclaration] = [:]
-        for path in projectPaths.sorted() {
-            if let text = workspace.text(at: path) {
-                for (id, value) in XcodeDeclaration.read(text, projectFile: path, workspace: workspace) {
-                    declarations[id] = value
+        for project in projects.sorted() {
+            if let text = workspace.text(at: project + "/project.pbxproj") {
+                declarations.merge(XcodeDeclaration.read(text, projectFile: project + "/project.pbxproj",
+                                                         workspace: workspace)) { old, _ in old }
+            }
+            if let text = workspace.text(at: project + "/project.xcproj"),
+               let manifest = NativeXcodeManifest.parse(text),
+               let url = try? workspace.url(for: project) {
+                for target in manifest.targets {
+                    declarations[url.path + ":" + target.name] = XcodeDeclaration(
+                        sources: manifest.sources(for: target.name, project: url, workspace: workspace),
+                        dependencies: target.dependencies, products: [])
                 }
             }
         }
@@ -192,6 +209,70 @@ private struct XcodeDeclaration {
                                                                dependencies: Set(dependencies).sorted(), products: Set(products).sorted())
         }
         return result
+    }
+}
+
+struct NativeXcodeManifest: Decodable {
+    struct Target: Decodable {
+        let name: String
+        let dependencies: [String]
+        let settings: [String: String]
+
+        enum CodingKeys: String, CodingKey {
+            case name, dependencies
+            case settings = "build-settings"
+        }
+
+        init(from decoder: any Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            name = try values.decode(String.self, forKey: .name)
+            dependencies = (try? values.decode([String].self, forKey: .dependencies)) ?? []
+            settings = (try? values.decode([String: String].self, forKey: .settings)) ?? [:]
+        }
+    }
+
+    struct File: Decodable {
+        let path: String?
+        let membership: [String]?
+        let children: [File]?
+
+        enum CodingKeys: String, CodingKey {
+            case path, children
+            case membership = "target-membership"
+        }
+    }
+
+    let targets: [Target]
+    let configurations: [String]?
+    let settings: [String: String]?
+    let files: [File]?
+
+    enum CodingKeys: String, CodingKey {
+        case targets, configurations, files
+        case settings = "build-settings"
+    }
+
+    static func parse(_ text: String) -> NativeXcodeManifest? {
+        let decoder = JSONDecoder()
+        decoder.allowsJSON5 = true
+        return try? decoder.decode(Self.self, from: Data(text.utf8))
+    }
+
+    func sources(for name: String, project: URL, workspace: Workspace) -> [String] {
+        func collect(_ files: [File], parent: URL) -> [String] {
+            files.flatMap { file -> [String] in
+                let stored = file.path ?? ""
+                guard !stored.hasPrefix("<") || stored.hasPrefix("<SRCROOT>/") else { return [] }
+                let base = stored.hasPrefix("<SRCROOT>/") ? project.deletingLastPathComponent() : parent
+                let path = stored.hasPrefix("<SRCROOT>/") ? String(stored.dropFirst(10)) : stored
+                let url = base.appendingPathComponent(path).standardizedFileURL
+                if let children = file.children { return collect(children, parent: url) }
+                guard file.membership?.contains(name + "/compile-sources") == true,
+                      let relative = workspace.relativePath(url) else { return [] }
+                return [relative]
+            }
+        }
+        return Set(collect(files ?? [], parent: project.deletingLastPathComponent())).sorted()
     }
 }
 

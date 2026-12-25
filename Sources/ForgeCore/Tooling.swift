@@ -149,32 +149,13 @@ public enum Doctor {
                 #endif
                 result = try LocalTool.run(command + ["build", "--skip-update"], at: workspace.root, timeout: 120)
             } else {
-                #if os(macOS)
-                guard let scheme, !scheme.trimmingCharacters(in: .whitespaces).isEmpty,
-                      let destination, !destination.trimmingCharacters(in: .whitespaces).isEmpty else {
-                    throw ForgeError.message("Xcode builds require --scheme and --destination.")
-                }
-                let candidates = project.files.compactMap { path -> String? in
-                    if path.hasSuffix(".xcodeproj/project.pbxproj") || path.hasSuffix(".xcworkspace/contents.xcworkspacedata"),
-                       !path.contains(".xcodeproj/") || path.hasSuffix("project.pbxproj") {
-                        return (path as NSString).deletingLastPathComponent
-                    }
-                    return nil
-                }
-                guard let selected = container ?? (candidates.count == 1 ? candidates.first : nil), candidates.contains(selected) else {
-                    throw ForgeError.message("Select a detected .xcodeproj or .xcworkspace with --container.")
-                }
-                let flag = selected.hasSuffix(".xcworkspace") ? "-workspace" : "-project"
-                let target = try workspace.url(for: selected).path
+                let selection = try XcodeSelection(workspace: workspace, scheme: scheme, destination: destination,
+                                                   container: container, configuration: nil)
                 let output = FileManager.default.temporaryDirectory.appendingPathComponent("swiftforge-build-" + UUID().uuidString)
                 defer { try? FileManager.default.removeItem(at: output) }
-                result = try LocalTool.run(["/usr/bin/xcrun", "xcodebuild", flag, target, "-scheme", scheme,
-                                            "-destination", destination, "-derivedDataPath", output.path,
-                                            "-disableAutomaticPackageResolution", "CODE_SIGNING_ALLOWED=NO", "build"],
+                result = try LocalTool.run(selection.arguments + ["-derivedDataPath", output.path,
+                                                                   "CODE_SIGNING_ALLOWED=NO", "build"],
                                            at: workspace.root, timeout: 120)
-                #else
-                throw ForgeError.message("Xcode builds require macOS and Xcode.")
-                #endif
             }
         }
         let diagnostics = result?.output.components(separatedBy: "\n").filter {

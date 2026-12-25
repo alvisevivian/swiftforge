@@ -46,6 +46,16 @@ struct ProjectMetadata {
             frameworks.formUnion(text.captures(#"\b([\w+]+)\.framework\b"#).map { $0[0] })
             if text.contains("com.apple.product-type.framework") { kinds.insert("Xcode framework") }
             if text.contains("com.apple.product-type.library") { kinds.insert("Xcode library") }
+        case "project.xcproj":
+            kinds.insert("Xcode project")
+            if let manifest = NativeXcodeManifest.parse(text) {
+                configurations.formUnion(manifest.configurations ?? [])
+                let settings = [manifest.settings ?? [:]] + manifest.targets.map(\.settings)
+                for values in settings {
+                    let declarations = values.sorted { $0.key < $1.key }.map { "\($0.key) = \($0.value);" }
+                    inspectBuildSettings(path, declarations.joined(separator: "\n"))
+                }
+            }
         case "contents.xcworkspacedata":
             if !path.contains(".xcodeproj/") { kinds.insert("Xcode workspace") }
         default:
