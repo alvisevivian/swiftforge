@@ -5,93 +5,93 @@
   "baseline": {
     "cold": {
       "bytes": 10176,
-      "milliseconds": 9.77,
+      "milliseconds": 17.767,
       "findings": 5
     },
     "warm_samples": [
       {
         "bytes": 10176,
-        "milliseconds": 2.182,
+        "milliseconds": 1.624,
         "findings": 5
       },
       {
         "bytes": 10176,
-        "milliseconds": 1.895,
+        "milliseconds": 1.43,
         "findings": 5
       },
       {
         "bytes": 10176,
-        "milliseconds": 1.616,
+        "milliseconds": 1.38,
         "findings": 5
       },
       {
         "bytes": 10176,
-        "milliseconds": 1.725,
+        "milliseconds": 1.431,
         "findings": 5
       },
       {
         "bytes": 10176,
-        "milliseconds": 1.549,
+        "milliseconds": 1.511,
         "findings": 5
       },
       {
         "bytes": 10176,
-        "milliseconds": 1.614,
+        "milliseconds": 1.374,
         "findings": 5
       },
       {
         "bytes": 10176,
-        "milliseconds": 1.723,
+        "milliseconds": 2.279,
         "findings": 5
       }
     ],
-    "warm_median_ms": 1.723,
+    "warm_median_ms": 1.431,
     "warm_median_bytes": 10176
   },
   "candidate": {
     "cold": {
       "bytes": 5988,
-      "milliseconds": 31.944,
+      "milliseconds": 6.291,
       "findings": 5
     },
     "warm_samples": [
       {
         "bytes": 5988,
-        "milliseconds": 2.3,
+        "milliseconds": 1.603,
         "findings": 5
       },
       {
         "bytes": 5988,
-        "milliseconds": 1.938,
+        "milliseconds": 1.309,
         "findings": 5
       },
       {
         "bytes": 5988,
-        "milliseconds": 1.573,
+        "milliseconds": 1.232,
         "findings": 5
       },
       {
         "bytes": 5988,
-        "milliseconds": 1.796,
+        "milliseconds": 1.275,
         "findings": 5
       },
       {
         "bytes": 5988,
-        "milliseconds": 1.746,
+        "milliseconds": 1.249,
         "findings": 5
       },
       {
         "bytes": 5988,
-        "milliseconds": 1.841,
+        "milliseconds": 1.197,
         "findings": 5
       },
       {
         "bytes": 5988,
-        "milliseconds": 1.628,
+        "milliseconds": 1.189,
         "findings": 5
       }
     ],
-    "warm_median_ms": 1.796,
+    "warm_median_ms": 1.249,
     "warm_median_bytes": 5988
   }
 }

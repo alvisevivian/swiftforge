@@ -65,6 +65,6 @@ The replay used the same eight fixtures, task prompts, labels, patch criteria, f
 
 The MCP mode recovered the navigation and pagination tasks. The full mode recovered navigation and the empty state. The remaining failed tasks were the empty state for MCP alone and architecture for the full mode. These counts describe one matched replay and do not establish a model-wide gain.
 
-A separate transport check called the same MCP audit repeatedly on TrailLog. The compact response contained the same five findings while reducing the serialized result from 10,176 to 5,988 bytes, about 41%. Model prompt usage still increased in the suite. Response bytes, tool calls and model tokens measure different parts of the interaction.
+A separate transport check called the same MCP audit repeatedly on TrailLog. The compact response contained the same five findings while reducing the serialized result from 10,176 to 5,988 bytes, about 41%. Across seven warm samples, median round-trip time was 1.431 ms for the v0.1.0 release build and 1.249 ms for the v0.2.0 release build on this host. Model prompt usage still increased in the suite. Response bytes, tool calls and model tokens measure different parts of the interaction.
 
 [Replay](Results/v0.2.0-suite.json) · [Historical reevaluation](Results/v0.1.0-rescored.json) · [Transport samples](Results/v0.2.0-transport.json)
