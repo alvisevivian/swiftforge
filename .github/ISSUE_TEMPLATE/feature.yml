@@ -1,0 +1,17 @@
+name: Feature request
+description: Propose a developer or agent workflow
+title: "[Feature] "
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: Task and current workflow
+      description: Describe the developer task, platform and project type.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome and acceptance criteria
+    validations:
+      required: true

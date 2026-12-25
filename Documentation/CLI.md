@@ -1,0 +1,79 @@
+# CLI and terminal dashboard
+
+Run `swiftforge --help` or `swiftforge help <command>` for options. Use `--project <directory>` to pin an analysis root. Otherwise, SwiftForge looks upward for a package, Xcode container, Git root, or project configuration.
+
+| Command | Scope |
+| --- | --- |
+| `audit`, `review`, `report` | Full static pass, changed-file pass, exports and comparisons |
+| `accessibility`, `performance`, `architecture`, `compatibility` | Focused source and platform signals |
+| `security`, `dependencies`, `privacy`, `localization`, `modernize` | Focused defensive configuration, inventories and migration candidates |
+| `context`, `fix`, `rules` | Ranked metadata, edit planning and active rule catalog |
+| `doctor`, `watch`, `dashboard` | Environment and build diagnostics, refreshed snapshots and interactive analysis |
+| `skills`, `mcp`, `benchmark` | Skill management, MCP stdio service and local model evaluation |
+
+## Configuration
+
+Create a `.swiftforge.json` in the analysis root. Omitted values use the documented defaults.
+
+```json
+{
+  "exclude": ["Experimental", "Fixtures/Generated"],
+  "disabledRules": ["style.import-semicolon"],
+  "severities": {"a11y.image-button": "error"},
+  "maxFiles": 5000,
+  "maxFileBytes": 512000,
+  "maxBranchPoints": 12
+}
+```
+
+Exclusions are project-relative file or directory prefixes. Hidden entries, common build and dependency directories, generated Swift names, secret and credential paths, and symlinks are excluded automatically. Use an explicit configuration for repositories with unusual generated or sensitive locations. Bounded scans report a partial inventory when accepted files exceed the file/count limits or cannot be read as UTF-8.
+
+## Formats and automation
+
+Audit commands accept `--format text|markdown|json|sarif`, and `--json` overrides the format. Exit code `0` means the operation completed. With `--fail-on`, code `2` means a finding met the severity threshold. Code `3` denotes a failed or timed-out explicit build or simulator probe. Argument Parser reports validation and execution errors as nonzero statuses.
+
+```bash
+swiftforge report --json > before.json
+swiftforge review --baseline origin/main --fail-on error
+swiftforge report --compare before.json --json
+swiftforge watch --once --json
+```
+
+Git review scopes findings to changed files, including untracked files. A finding inside a changed file can predate the change. Snapshot comparisons use previous findings with the same active rule set. Moving a finding without changing its fingerprint is treated as unchanged. Line numbers are reported relative to the project root.
+
+## Safe fixes
+
+```bash
+swiftforge fix --dry-run --path Sources/Example.swift
+swiftforge fix --apply --path Sources/Example.swift --line 1
+```
+
+A fix preview contains unified diffs with source lines. Application requires an explicit path. Add a line to select a single fix. The built-in mechanical fix currently removes a redundant semicolon from a standalone import. Modernization and architecture suggestions are listed for review.
+
+## Dashboard controls
+
+| Key | Action |
+| --- | --- |
+| `←`, `→`, `Tab` | Switch panels |
+| `↑`, `↓`, `j`, `k` | Move selection |
+| `Enter` | Expand or collapse a file-tree directory |
+| `/`, `Esc` | Search and clear the query |
+| `s` | Cycle the severity floor in Findings |
+| `[`, `]` | Scroll details |
+| `i`, `u` | Install or update the selected skill inside the project's `.agents/skills` directory after confirmation |
+| `r`, `q` | Refresh or quit |
+
+Use `NO_COLOR=1` or `--no-color` for color-free output. `--reduced-motion` disables the scan indicator animation. A piped dashboard invocation prints a single frame. Pass one or more `--benchmark <result.json>` arguments to compare measured results.
+
+## Xcode and compiler checks
+
+```bash
+swiftforge doctor
+swiftforge doctor --simulators
+swiftforge doctor --build --scheme Example --container Example.xcodeproj \
+  --destination 'generic/platform=iOS Simulator'
+```
+
+A normal doctor inspection probes the environment without building. Explicit builds may execute project build phases or SwiftPM plugins. Use this mode on trusted workspaces. Xcode build mode selects an explicit scheme and destination and disables code signing. Validate provisioning separately using the project's signed settings. SwiftPM builds can access dependencies using the normal SwiftPM configuration.
+
+[Apple build settings reference](https://developer.apple.com/documentation/xcode/build-settings-reference)

@@ -1,0 +1,55 @@
+# Forge MCP
+
+Start the local stdio server with a fixed workspace.
+
+```bash
+swiftforge mcp start --project /absolute/path/to/project
+```
+
+The server uses newline-delimited JSON-RPC 2.0 and negotiates MCP revision `2025-11-25` or a supported earlier revision. It advertises tools, accepts initialization and ping, and returns a text representation and structured content for successful tool calls. The client must send `notifications/initialized` after the initialize response.
+
+## Codex
+
+Register the server with the `codex mcp add` command or add a server entry in your Codex config.
+
+```toml
+[mcp_servers.swiftforge]
+command = "/absolute/path/to/swiftforge"
+args = ["mcp", "start", "--project", "/absolute/path/to/project"]
+tool_timeout_sec = 150
+```
+
+A stdio client that accepts a JSON server definition can use the same command and arguments.
+
+```json
+{
+  "mcpServers": {
+    "swiftforge": {
+      "command": "/absolute/path/to/swiftforge",
+      "args": ["mcp", "start", "--project", "/absolute/path/to/project"]
+    }
+  }
+}
+```
+
+## Tools
+
+| Name | Input beyond the configured workspace | Output field |
+| --- | --- | --- |
+| `inspect_project` | — | `project` |
+| `audit_project`, `check_accessibility`, `analyze_architecture`, `analyze_performance` | — | `report` |
+| `inspect_dependencies`, `check_platform_compatibility`, `inspect_privacy`, `get_recommendations` | — | `report` |
+| `review_changes` | Optional Git `baseline` | `report` |
+| `get_project_context` | Required `query`, optional estimate `budget` | `context` |
+| `preview_fixes` | Optional relative `path`, positive `line` | `fixes` |
+| `generate_report` | Optional `format` | `reportText` |
+| `get_skill`, `list_skills` | Required `name` for get | `content`, `skills` |
+| `diagnose_build`, `list_simulators` | — | `doctor`, `command` |
+| `apply_fixes` | Required `path`, `confirm: true`, optional `line` | `fixes` |
+| `build_project` | Required `confirm: true`, Xcode `scheme`, `destination`, optional `container` | `doctor` |
+
+Tool discovery returns JSON Schemas and side-effect annotations. `apply_fixes` requires `--allow-writes` on startup and a named project-relative file. `build_project` requires `--allow-builds` and explicit confirmation. Give clients without approval UX a read-only server. Tool arguments cannot switch the workspace. Symlinked source entries are excluded.
+
+The server processes requests serially. Requests are capped at 256 KiB and structured output at 1 MiB. Static passes have a 30-second scan limit checked between files, simulator probes have a 15-second limit, and builds have a 120-second subprocess timeout. These are server limits. A client's lower timeout can expire first. MCP stdio writes protocol traffic to stdout.
+
+[Codex MCP configuration](https://developers.openai.com/codex/mcp) · [MCP tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) · [MCP transports](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)

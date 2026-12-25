@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a reproducible SwiftForge defect
+title: "[Bug] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: SwiftForge and toolchain versions
+      description: Include swiftforge --version, the Swift or Xcode version, and host OS.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Include the exact command, MCP tool call or terminal steps. Use a public or sanitized fixture.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true

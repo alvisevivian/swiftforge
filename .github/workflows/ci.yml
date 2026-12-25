@@ -1,0 +1,26 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcrun swift --version
+      - run: xcrun swift test
+      - run: xcrun swift build --package-path Examples/TrailLog
+      - name: Exercise public CLI and MCP stdio
+        run: Scripts/smoke.sh "$(xcrun swift build --show-bin-path)/swiftforge"
+  linux:
+    runs-on: ubuntu-latest
+    container: swift:6.1
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test -j 3
+      - run: Scripts/smoke.sh "$(swift build --show-bin-path)/swiftforge"

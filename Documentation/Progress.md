@@ -1,0 +1,16 @@
+# Development progress
+
+The local workspace and public GitHub repository started empty. The build uses the Xcode toolchain selected by `xcrun`. The PATH-selected Swiftly shim on the development host pointed to an unavailable standalone toolchain.
+
+- [x] Inventory local build and model tooling.
+- [x] Implement ForgeCore, CLI, six-panel TUI and MCP stdio.
+- [x] Author 42 Agent Skills with focused workflows and install/update support.
+- [x] Add eight ForgeBench tasks and run a four-group Ollama smoke.
+- [x] Verify targeted Swift tests, CLI and MCP smoke, and an Apple Silicon release archive.
+- [x] Capture actual ANSI findings and diff frames from TrailLog.
+- [x] Add GitHub workflows, contribution material and release packaging.
+- [ ] Verify hosted CI and both GitHub release architectures.
+- [ ] Record the full local benchmark run.
+- [ ] Track semantic SDK and SourceKit-LSP work in the public roadmap.
+
+The local Ollama installation exposed a Qwen 3.5 9B completion model, a custom alias and a separate embedding model. Standard local OpenAI-compatible discovery did not expose a separate MLX text-generation endpoint. The MLX-related Hugging Face caches observed on this host were audio or video models. No model downloads or paid APIs were used.
