@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="${SWIFTFORGE_RELEASE_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 cd "$root"
 tag="${1:?Supply a semantic version tag, such as v0.1.0}"
 arch="${2:?Supply arm64 or x86_64}"
@@ -29,5 +29,9 @@ done < <(find .build/checkouts -maxdepth 2 -name LICENSE.txt -o -maxdepth 2 -nam
 "$prefix/bin/swiftforge" --version | grep -Fx "${tag#v}"
 "$prefix/bin/swiftforge" audit --project Examples/TrailLog --json > "$scratch/fixture.json"
 "$prefix/bin/swiftforge" skills list --json > "$scratch/skills.json"
-lipo -verify_arch "$arch" "$prefix/bin/swiftforge"
+actual_arch="$(xcrun lipo "$prefix/bin/swiftforge" -archs)"
+if [[ "$actual_arch" != "$arch" ]]; then
+    echo "Expected $arch, built $actual_arch." >&2
+    exit 1
+fi
 tar -C "$scratch" -czf "$out/swiftforge-$tag-macos-$arch.tar.gz" swiftforge
