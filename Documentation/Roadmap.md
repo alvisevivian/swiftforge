@@ -4,7 +4,7 @@ The first release focuses on an auditable local path from workspace data to CLI,
 
 ## Next milestones
 
-- Connect SourceKit-LSP build-server metadata and semantic resolution to rules that currently inspect syntax and project configuration.
+- Extend the opt-in SourceKit-LSP integration to bring build-server metadata and semantic resolution into rules that currently inspect syntax and project configuration.
 - Resolve effective Xcode build settings and target membership with opt-in SDK-specific probes.
 - Add broader API-availability data and migration recipes with evidence for their deployment requirements.
 - Expand build result parsing and add explicit, bounded simulator test operations.

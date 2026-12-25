@@ -13,6 +13,7 @@ ForgeCore is the shared Swift package target. It receives a resolved workspace, 
 | Platforms | Inspect SwiftPM declarations, Xcode build settings and xcconfigs. Apply conservative rules to selected API and module patterns. |
 | Fixes | Return safe diff previews and review recommendations. Apply selected standalone import edits to one file using an atomic replacement. |
 | Doctor | Inspect SDK/toolchain availability, entitlement-file presence, simulator inventory and explicit compiler diagnostics. |
+| Semantic inspection | Query the active toolchain’s SourceKit-LSP server for hover at an explicit Swift symbol location in a trusted workspace. |
 | Reporting | Ordered text, Markdown, stable JSON schema, SARIF 2.1.0, and multiset finding comparisons. |
 
 Within a session, unchanged sources reuse their parsed facts within a 16 MB text-cache budget. Each pass inventories the working tree again so deleted and added files are reflected. The index is held locally in memory. Context returns paths and symbol metadata, without raw source excerpts. Fix previews and build logs can contain local lines and should be shared only when appropriate.
@@ -23,6 +24,6 @@ Within a session, unchanged sources reuse their parsed facts within a 16 MB text
 
 Manifest and Xcode discovery is static. Effective compilation conditions, entitlements, deployment overrides, target membership and transitive Xcode settings can require a compiler or Xcode invocation. SDK inventory reports what the current host exposes. Runtime accessibility, performance and signing verification require their own platform-specific tools.
 
-The initial catalog covers selected API availability and migration cases. SwiftSyntax is pinned at the Swift 6.1 generation. New syntax can require verification with the installed compiler. Platform behavior, whole-program type information, and SourceKit-LSP build-server integration are tracked on the roadmap.
+The initial catalog covers selected API availability and migration cases. SwiftSyntax is pinned at the Swift 6.1 generation. New syntax can require verification with the installed compiler. SourceKit-LSP hover depends on available build context. Semantic rule evaluation, deeper build-server integration and whole-program information are tracked on the roadmap.
 
-[SwiftSyntax](https://github.com/swiftlang/swift-syntax) · [Swift Argument Parser](https://github.com/apple/swift-argument-parser)
+[SourceKit-LSP](https://github.com/swiftlang/sourcekit-lsp) · [SwiftSyntax](https://github.com/swiftlang/swift-syntax) · [Swift Argument Parser](https://github.com/apple/swift-argument-parser)

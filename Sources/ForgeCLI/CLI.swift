@@ -16,7 +16,7 @@ struct SwiftForge: ParsableCommand {
                       Check<Performance>.self, Check<Architecture>.self, Check<Compatibility>.self,
                       Check<Security>.self, Check<Dependencies>.self, Check<Privacy>.self,
                       Check<Localization>.self, Check<Modernize>.self, Context.self, Fix.self, Watch.self,
-                      Dashboard.self, Report.self, Benchmark.self, Skills.self, MCP.self, RulesCommand.self]
+                      Dashboard.self, Report.self, Benchmark.self, Skills.self, MCP.self, RulesCommand.self, InspectSymbol.self]
     )
 }
 
@@ -155,6 +155,22 @@ struct Context: ParsableCommand {
     func run() throws {
         var engine = try location.engine()
         print(try forgeJSON(engine.context(query: query, budget: budget), pretty: true))
+    }
+}
+
+struct InspectSymbol: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "inspect-symbol", abstract: "Query SourceKit-LSP hover in a trusted workspace."
+    )
+    @OptionGroup var location: ProjectOptions
+    @Argument(help: "Project-relative Swift source path.") var path: String
+    @Option(help: "One-based line number.") var line: Int
+    @Option(help: "One-based UTF-16 column.") var column: Int
+    @Flag(help: "Emit JSON.") var json = false
+
+    func run() throws {
+        let information = try SourceKit.hover(in: location.workspace(), path: path, line: line, column: column)
+        print(json ? try forgeJSON(information, pretty: true) : information.hover ?? "SourceKit-LSP returned no information at this position.")
     }
 }
 

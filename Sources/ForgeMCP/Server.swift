@@ -23,7 +23,7 @@ private struct Tool {
                 "inputSchema": ["type": "object", "properties": properties, "required": required, "additionalProperties": false],
                 "outputSchema": ["type": "object", "properties": [output: ["type": outputType]], "required": [output]],
                 "annotations": ["readOnlyHint": !sideEffect, "destructiveHint": sideEffect,
-                                "idempotentHint": !sideEffect, "openWorldHint": name == "build_project"]]
+                                "idempotentHint": !sideEffect, "openWorldHint": ["build_project", "inspect_symbol"].contains(name)]]
     }
 }
 
@@ -60,6 +60,9 @@ public struct Server {
         Tool(name: "get_skill", description: "Read a named Forge Skill.", parameters: ["name": "string"], required: ["name"], output: "content"),
         Tool(name: "list_skills", description: "List available Forge Skills.", output: "skills"),
         Tool(name: "list_simulators", description: "Enumerate available local Apple simulator devices.", output: "command"),
+        Tool(name: "inspect_symbol", description: "Query SourceKit-LSP hover at a symbol in a trusted workspace.",
+             parameters: ["path": "string", "line": "integer", "column": "integer", "confirm": "boolean"],
+             required: ["path", "line", "column", "confirm"], sideEffect: true, output: "symbol"),
         Tool(name: "build_project", description: "Build a trusted package or Xcode scheme after explicit confirmation.",
              parameters: ["confirm": "boolean", "scheme": "string", "destination": "string", "container": "string"],
              required: ["confirm"], sideEffect: true, output: "doctor")
@@ -216,6 +219,12 @@ public struct Server {
             let report = try Doctor.inspect(engine.audit().project, workspace: workspace, build: build, scheme: args["scheme"] as? String,
                                             destination: args["destination"] as? String, container: args["container"] as? String)
             return try payload(tool, report)
+        case "inspect_symbol":
+            guard allowBuilds, args["confirm"] as? Bool == true,
+                  let path, let line, let column = args["column"] as? Int else {
+                throw ForgeError.message("Start the server with --allow-builds and confirm a trusted workspace.")
+            }
+            return try payload(tool, SourceKit.hover(in: workspace, path: path, line: line, column: column))
         case "list_simulators":
             return try payload(tool, Doctor.simulators(in: workspace))
         case "generate_report":

@@ -48,6 +48,7 @@ See [installation and distribution](Documentation/Distribution.md) for the versi
 | Inspect changed files against a Git baseline | `swiftforge review --baseline origin/main` |
 | Find context for an agent within a budget | `swiftforge context "TrailList bookmark action" --budget 700` |
 | Preview a scoped edit | `swiftforge fix --dry-run --path Sources/TrailLog/Models/Trail.swift` |
+| Inspect a symbol in a trusted project | `swiftforge inspect-symbol Sources/Example.swift --line 4 --column 12` |
 | Build a trusted package and capture diagnostics | `swiftforge doctor --build --json` |
 | Compare audit snapshots | `swiftforge report --compare baseline.json --json` |
 | Discover already-installed local models | `swiftforge benchmark discover` |

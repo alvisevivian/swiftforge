@@ -7,7 +7,7 @@ Run `swiftforge --help` or `swiftforge help <command>` for options. Use `--proje
 | `audit`, `review`, `report` | Full static pass, changed-file pass, exports and comparisons |
 | `accessibility`, `performance`, `architecture`, `compatibility` | Focused source and platform signals |
 | `security`, `dependencies`, `privacy`, `localization`, `modernize` | Focused defensive configuration, inventories and migration candidates |
-| `context`, `fix`, `rules` | Ranked metadata, edit planning and active rule catalog |
+| `context`, `inspect-symbol`, `fix`, `rules` | Ranked metadata, semantic hover, edit planning and rule catalog |
 | `doctor`, `watch`, `dashboard` | Environment and build diagnostics, refreshed snapshots and interactive analysis |
 | `skills`, `mcp`, `benchmark` | Skill management, MCP stdio service and local model evaluation |
 
@@ -77,3 +77,14 @@ swiftforge doctor --build --scheme Example --container Example.xcodeproj \
 A normal doctor inspection probes the environment without building. Explicit builds may execute project build phases or SwiftPM plugins. Use this mode on trusted workspaces. Xcode build mode selects an explicit scheme and destination and disables code signing. Validate provisioning separately using the project's signed settings. SwiftPM builds can access dependencies using the normal SwiftPM configuration.
 
 [Apple build settings reference](https://developer.apple.com/documentation/xcode/build-settings-reference)
+
+## Semantic symbol inspection
+
+```bash
+swiftforge inspect-symbol --project Examples/TrailLog \
+  Sources/TrailLog/Models/Trail.swift --line 3 --column 9 --json
+```
+
+This optional command sends a hover request to the active toolchain’s SourceKit-LSP process. It accepts a workspace-relative Swift file and one-based line and UTF-16 column. Use it with trusted projects because the language server can inspect build configuration and invoke project tooling. Build the appropriate destination if the server needs generated or imported modules. A successful response can contain no hover information at the selected coordinate.
+
+[SourceKit-LSP](https://github.com/swiftlang/sourcekit-lsp)

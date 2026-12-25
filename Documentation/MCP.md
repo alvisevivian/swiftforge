@@ -46,10 +46,11 @@ A stdio client that accepts a JSON server definition can use the same command an
 | `get_skill`, `list_skills` | Required `name` for get | `content`, `skills` |
 | `diagnose_build`, `list_simulators` | — | `doctor`, `command` |
 | `apply_fixes` | Required `path`, `confirm: true`, optional `line` | `fixes` |
+| `inspect_symbol` | Required `path`, positive `line` and UTF-16 `column`, `confirm: true` | `symbol` |
 | `build_project` | Required `confirm: true`, Xcode `scheme`, `destination`, optional `container` | `doctor` |
 
-Tool discovery returns JSON Schemas and side-effect annotations. `apply_fixes` requires `--allow-writes` on startup and a named project-relative file. `build_project` requires `--allow-builds` and explicit confirmation. Give clients without approval UX a read-only server. Tool arguments cannot switch the workspace. Symlinked source entries are excluded.
+Tool discovery returns JSON Schemas and side-effect annotations. `apply_fixes` requires `--allow-writes` on startup and a named project-relative file. `build_project` and `inspect_symbol` require `--allow-builds` and explicit confirmation. Give clients without approval UX a read-only server. Tool arguments cannot switch the workspace. Symlinked source entries are excluded.
 
-The server processes requests serially. Requests are capped at 256 KiB and structured output at 1 MiB. Static passes have a 30-second scan limit checked between files, simulator probes have a 15-second limit, and builds have a 120-second subprocess timeout. These are server limits. A client's lower timeout can expire first. MCP stdio writes protocol traffic to stdout.
+The server processes requests serially. Requests are capped at 256 KiB and structured output at 1 MiB. Static passes have a 30-second scan limit checked between files, simulator probes have a 15-second limit, SourceKit-LSP queries have a 20-second deadline, and builds have a 120-second subprocess timeout. These are server limits. A client's lower timeout can expire first. MCP stdio writes protocol traffic to stdout.
 
 [Codex MCP configuration](https://developers.openai.com/codex/mcp) · [MCP tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) · [MCP transports](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
