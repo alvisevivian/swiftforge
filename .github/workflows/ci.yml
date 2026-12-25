@@ -22,5 +22,9 @@ jobs:
     container: swift:6.1
     steps:
       - uses: actions/checkout@v4
+      - name: Install Python for the MCP smoke client
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends python3
       - run: swift test -j 3
       - run: Scripts/smoke.sh "$(swift build --show-bin-path)/swiftforge"
