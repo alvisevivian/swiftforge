@@ -148,3 +148,83 @@ private func withFixture(_ files: [String: String], body: (URL, Workspace) throw
         #expect(throws: ForgeError.self) { try catalog.install("example", destination: destination, update: true) }
     }
 }
+
+@Test func advancedEvidenceFiltersAndIncrementalIndexInvalidation() throws {
+    let source = """
+    import SwiftUI
+    struct Page: View {
+        var body: some View {
+            NavigationStack {
+                Text(verbatim: "Saved trails").frame(height: 32).onTapGesture {}
+            }
+        }
+    }
+    """
+    try withFixture([
+        "Package.swift": "import PackageDescription\nlet package = Package(name: \"Fixture\", platforms: [.iOS(.v15)])",
+        "Sources/Page.swift": source,
+        ".swiftforge.json": #"{"persistentIndex":true}"#,
+        "Strings.xcstrings": #"{"sourceLanguage":"en","strings":{"Miles %d":{"localizations":{"it":{"stringUnit":{"state":"translated","value":"Miglia %@"}}}}}}"#,
+        "PrivacyInfo.xcprivacy": """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <plist version="1.0"><dict>
+        <key>NSPrivacyAccessedAPITypes</key><array><dict>
+        <key>NSPrivacyAccessedAPIType</key><string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+        <key>NSPrivacyAccessedAPITypeReasons</key><array/>
+        </dict></array></dict></plist>
+        """
+    ]) { root, workspace in
+        var engine = Engine(workspace: workspace)
+        let first = try engine.audit()
+        let rules = Set(first.findings.map(\.rule.id))
+        #expect(rules.isSuperset(of: ["platform.api", "localization.verbatim-text", "design.fixed-text-frame",
+                                     "localization.placeholder-mismatch", "privacy.missing-reasons"]))
+        let cache = root.appendingPathComponent(".swiftforge/index.json")
+        #expect(FileManager.default.fileExists(atPath: cache.path))
+        var reopened = Engine(workspace: workspace)
+        let second = try reopened.audit()
+        #expect(second.findings.map(\.fingerprint) == first.findings.map(\.fingerprint))
+        try source.replacingOccurrences(of: "NavigationStack", with: "NavigationView")
+            .write(to: root.appendingPathComponent("Sources/Page.swift"), atomically: true, encoding: .utf8)
+        let changed = try reopened.audit()
+        #expect(changed.findings.contains { $0.rule.id == "migration.navigation-view" })
+        #expect(!changed.findings.contains { $0.rule.id == "platform.api" })
+    }
+}
+
+@Test func newFixesKeepInlineStatementsAndComments() throws {
+    let text = """
+    let count = [1, 2].count == 0;
+    let left = 1; let right = 2
+    let label = "value;"; // keep
+    """
+    try withFixture(["File.swift": text]) { _, workspace in
+        var engine = Engine(workspace: workspace)
+        let plan = try engine.fixes(apply: true, path: "File.swift")
+        #expect(plan.edits.count == 2)
+        #expect(workspace.text(at: "File.swift") ==
+            "let count = [1, 2].isEmpty\nlet left = 1; let right = 2\nlet label = \"value;\" // keep")
+    }
+}
+
+@Test func availabilityRespectsMatchingGuardAndChecksElse() throws {
+    try withFixture([
+        "Package.swift": "import PackageDescription\nlet package = Package(name: \"Fixture\", platforms: [.iOS(.v15)])",
+        "Sources/UI.swift": """
+        import SwiftUI
+        func guarded() {
+            if #available(iOS 16, *) {
+                _ = NavigationStack {}
+            } else {
+                _ = NavigationStack {}
+            }
+        }
+        @available(iOS 16, *)
+        func newView() { _ = NavigationStack {} }
+        """
+    ]) { _, workspace in
+        var engine = Engine(workspace: workspace)
+        let findings = try engine.audit(category: .compatibility).findings
+        #expect(findings.filter { $0.rule.id == "platform.api" }.map(\.location.line) == [6])
+    }
+}

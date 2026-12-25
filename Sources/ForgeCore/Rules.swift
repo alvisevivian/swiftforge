@@ -16,7 +16,7 @@ public enum Rules {
         Rule("privacy.usage-description", .privacy, .warning, .certain, "Empty usage description", "Describe the user-facing purpose of this access and localize the message as required.", "https://developer.apple.com/documentation/bundleresources/information-property-list"),
         Rule("localization.catalog-state", .localization, .note, .certain, "String catalog entries need review", "Review stale strings and incomplete translations in Xcode's string catalog editor.", "https://developer.apple.com/documentation/xcode/localizing-and-varying-text-with-a-string-catalog"),
         Rule("migration.navigation-view", .modernize, .note, .recommendation, "NavigationView migration candidate", "Compare NavigationStack and NavigationSplitView with your navigation model and deployment targets before migrating.", "https://developer.apple.com/documentation/swiftui/migrating-to-new-navigation-types")
-    ]
+    ] + advanced
 }
 
 public struct RuleObservation: Sendable {
@@ -39,16 +39,28 @@ public struct SourceRule: Sendable {
     }
 }
 
-struct Evidence {
+struct Evidence: Codable {
     let id: String
     let line: Int
     let detail: String
+    let availability: [String: Int]?
+
+    init(id: String, line: Int, detail: String, availability: [String: Int]? = nil) {
+        self.id = id
+        self.line = line
+        self.detail = detail
+        self.availability = availability
+    }
 }
 
-struct ParsedFile {
+struct ParsedFile: Codable {
+    struct Body: Codable {
+        let line: Int
+        let tokens: String
+    }
     let source: SourceFile
     let evidence: [Evidence]
-    let bodies: [(line: Int, tokens: String)]
+    let bodies: [Body]
 }
 
 public struct SafeEdit: Codable, Sendable {

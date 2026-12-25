@@ -13,10 +13,10 @@ struct SwiftForge: ParsableCommand {
         abstract: "Local analysis and agent tooling for Apple and Swift projects.",
         version: forgeVersion,
         subcommands: [AuditCommand.self, Review.self, DoctorCommand.self, Check<A11y>.self,
-                      Check<Performance>.self, Check<Architecture>.self, Check<Compatibility>.self,
+                      Check<Design>.self, Check<Performance>.self, Check<Architecture>.self, Check<Compatibility>.self,
                       Check<Security>.self, Check<Dependencies>.self, Check<Privacy>.self,
                       Check<Localization>.self, Check<Modernize>.self, Context.self, Fix.self, Watch.self,
-                      Dashboard.self, Report.self, Benchmark.self, Skills.self, MCP.self, RulesCommand.self, InspectSymbol.self]
+                      Dashboard.self, Report.self, Benchmark.self, Skills.self, MCP.self, RulesCommand.self, InspectSymbol.self, InspectTargets.self, TestProject.self, Simulators.self]
     )
 }
 
@@ -47,9 +47,13 @@ struct AuditCommand: ParsableCommand {
     @OptionGroup var location: ProjectOptions
     @OptionGroup var output: OutputOptions
 
+    @OptionGroup var build: BuildOptions
+    @Flag(help: "Resolve effective target settings in a trusted project.") var resolved = false
+
     func run() throws {
         var engine = try location.engine()
-        try output.write(engine.audit())
+        let graph = resolved ? try build.resolve(engine.workspace) : nil
+        try output.write(engine.audit(graph: graph))
     }
 }
 
@@ -59,6 +63,10 @@ protocol CheckKind {
 }
 
 enum A11y: CheckKind { static let category = ForgeCore.Category.accessibility; static let help = "Find accessibility signals in SwiftUI source." }
+enum Design: CheckKind {
+    static let category = ForgeCore.Category.design
+    static let help = "Review SwiftUI layout, typography and motion patterns."
+}
 enum Performance: CheckKind { static let category = ForgeCore.Category.performance; static let help = "Identify source-level candidates for performance profiling." }
 enum Architecture: CheckKind { static let category = ForgeCore.Category.architecture; static let help = "Inspect structural complexity and project organization." }
 enum Compatibility: CheckKind { static let category = ForgeCore.Category.compatibility; static let help = "Check platform-specific code against detected deployment settings." }
@@ -160,17 +168,30 @@ struct Context: ParsableCommand {
 
 struct InspectSymbol: ParsableCommand {
     static let configuration = CommandConfiguration(
-        commandName: "inspect-symbol", abstract: "Query SourceKit-LSP hover in a trusted workspace."
+        commandName: "inspect-symbol", abstract: "Inspect SourceKit-LSP symbols in a trusted workspace."
     )
     @OptionGroup var location: ProjectOptions
     @Argument(help: "Project-relative Swift source path.") var path: String
     @Option(help: "One-based line number.") var line: Int
     @Option(help: "One-based UTF-16 column.") var column: Int
+    @Flag(help: "Resolve workspace definitions.") var definition = false
+    @Flag(help: "Resolve indexed workspace references and definitions.") var references = false
+    @Flag(help: "Attach SwiftPM target ownership.") var targets = false
     @Flag(help: "Emit JSON.") var json = false
 
     func run() throws {
-        let information = try SourceKit.hover(in: location.workspace(), path: path, line: line, column: column)
-        print(json ? try forgeJSON(information, pretty: true) : information.hover ?? "SourceKit-LSP returned no information at this position.")
+        let workspace = try location.workspace()
+        let graph = targets ? try BuildGraph.resolve(workspace: workspace) : nil
+        let information = try SourceKit.hover(in: workspace, path: path, line: line, column: column,
+                                              navigation: definition, references: references, graph: graph)
+        if json {
+            print(try forgeJSON(information, pretty: true))
+        } else {
+            print(information.hover ?? "SourceKit-LSP returned no hover at this position.")
+            for site in information.definitions ?? [] { print("Definition  \(site.path):\(site.line):\(site.column)") }
+            for site in information.references ?? [] { print("Reference   \(site.path):\(site.line):\(site.column)") }
+            if let targets = information.targets, !targets.isEmpty { print("Targets     " + targets.joined(separator: ", ")) }
+        }
     }
 }
 

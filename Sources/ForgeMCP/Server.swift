@@ -18,12 +18,12 @@ private struct Tool {
 
     var schema: [String: Any] {
         let properties = parameters.mapValues { ["type": $0] }
-        let outputType = ["content", "reportText"].contains(output) ? "string" : output == "skills" ? "array" : "object"
+        let outputType = ["content", "reportText"].contains(output) ? "string" : ["skills", "devices"].contains(output) ? "array" : "object"
         return ["name": name, "description": description,
                 "inputSchema": ["type": "object", "properties": properties, "required": required, "additionalProperties": false],
                 "outputSchema": ["type": "object", "properties": [output: ["type": outputType]], "required": [output]],
                 "annotations": ["readOnlyHint": !sideEffect, "destructiveHint": sideEffect,
-                                "idempotentHint": !sideEffect, "openWorldHint": ["build_project", "inspect_symbol"].contains(name)]]
+                                "idempotentHint": !sideEffect, "openWorldHint": ["build_project", "inspect_symbol", "inspect_targets", "test_project"].contains(name)]]
     }
 }
 
@@ -36,20 +36,22 @@ public struct Server {
     private var pendingInitialization = false
     private var ready = false
 
+    private static let reportParameters = ["path": "string", "limit": "integer", "offset": "integer", "full": "boolean"]
+
     private static let tools: [Tool] = [
         Tool(name: "inspect_project", description: "Inventory Swift symbols, targets, SDK settings and dependencies.", output: "project"),
-        Tool(name: "audit_project", description: "Run built-in static rules. Does not compile or run the project."),
-        Tool(name: "check_accessibility", description: "Identify source-level accessibility candidates.", category: .accessibility),
-        Tool(name: "analyze_architecture", description: "Inspect structural branch signals and source modules.", category: .architecture),
-        Tool(name: "analyze_performance", description: "Identify candidates for profiling.", category: .performance),
-        Tool(name: "inspect_dependencies", description: "Inspect dependency declarations, pins and branch findings.", category: .dependencies),
-        Tool(name: "check_platform_compatibility", description: "Compare source patterns with detected deployment settings.", category: .compatibility),
-        Tool(name: "inspect_privacy", description: "Check privacy and permission metadata.", category: .privacy),
+        Tool(name: "audit_project", description: "Run built-in static rules. Does not compile or run the project.", parameters: reportParameters),
+        Tool(name: "check_accessibility", description: "Identify source-level accessibility candidates.", category: .accessibility, parameters: reportParameters),
+        Tool(name: "analyze_architecture", description: "Inspect structural branch signals and source modules.", category: .architecture, parameters: reportParameters),
+        Tool(name: "analyze_performance", description: "Identify candidates for profiling.", category: .performance, parameters: reportParameters),
+        Tool(name: "inspect_dependencies", description: "Inspect dependency declarations, pins and branch findings.", category: .dependencies, parameters: reportParameters),
+        Tool(name: "check_platform_compatibility", description: "Compare source patterns with detected deployment settings.", category: .compatibility, parameters: reportParameters),
+        Tool(name: "inspect_privacy", description: "Check privacy and permission metadata.", category: .privacy, parameters: reportParameters),
         Tool(name: "diagnose_build", description: "Inspect project configuration and the installed build tools.", output: "doctor"),
-        Tool(name: "review_changes", description: "Run static rules on changed Git files.", parameters: ["baseline": "string"]),
+        Tool(name: "review_changes", description: "Run static rules on changed Git files.", parameters: reportParameters.merging(["baseline": "string"]) { old, _ in old }),
         Tool(name: "get_project_context", description: "Select relevant symbols and metadata for a task within an estimated token budget.",
              parameters: ["query": "string", "budget": "integer"], required: ["query"], output: "context"),
-        Tool(name: "get_recommendations", description: "Find modernization candidates that warrant review.", category: .modernize),
+        Tool(name: "get_recommendations", description: "Find modernization candidates that warrant review.", category: .modernize, parameters: reportParameters),
         Tool(name: "preview_fixes", description: "Show safe diffs and review-required findings.",
              parameters: ["path": "string", "line": "integer"], output: "fixes"),
         Tool(name: "apply_fixes", description: "Apply safe fixes to a named file after explicit confirmation.",
@@ -61,8 +63,22 @@ public struct Server {
         Tool(name: "list_skills", description: "List available Forge Skills.", output: "skills"),
         Tool(name: "list_simulators", description: "Enumerate available local Apple simulator devices.", output: "command"),
         Tool(name: "inspect_symbol", description: "Query SourceKit-LSP hover at a symbol in a trusted workspace.",
-             parameters: ["path": "string", "line": "integer", "column": "integer", "confirm": "boolean"],
+             parameters: ["path": "string", "line": "integer", "column": "integer", "confirm": "boolean",
+                          "definition": "boolean", "references": "boolean", "targets": "boolean"],
              required: ["path", "line", "column", "confirm"], sideEffect: true, output: "symbol"),
+        Tool(name: "inspect_simulators", description: "Return simulator IDs, runtimes, states and availability.",
+             parameters: ["includeUnavailable": "boolean"], output: "devices"),
+        Tool(name: "inspect_targets", description: "Resolve target membership, dependencies and effective settings in a trusted project.",
+             parameters: ["confirm": "boolean", "scheme": "string", "destination": "string", "container": "string", "configuration": "string"],
+             required: ["confirm"], sideEffect: true, output: "graph"),
+        Tool(name: "test_project", description: "Run a trusted Xcode scheme on the selected runtime.",
+             parameters: ["confirm": "boolean", "scheme": "string", "destination": "string", "container": "string",
+                          "configuration": "string", "only": "string", "timeout": "integer"],
+             required: ["confirm", "scheme", "destination"], sideEffect: true, output: "tests"),
+        Tool(name: "get_rule", description: "Explain a rule and return its public reference.",
+             parameters: ["id": "string"], required: ["id"], output: "rule"),
+        Tool(name: "analyze_design", description: "Review SwiftUI layout, typography and motion patterns.",
+             category: .design, parameters: reportParameters),
         Tool(name: "build_project", description: "Build a trusted package or Xcode scheme after explicit confirmation.",
              parameters: ["confirm": "boolean", "scheme": "string", "destination": "string", "container": "string"],
              required: ["confirm"], sideEffect: true, output: "doctor")
@@ -179,7 +195,7 @@ public struct Server {
             let valid: Bool
             switch tool.parameters[name] {
             case "string": valid = (value as? String).map { !$0.isEmpty && $0.utf8.count <= 4096 } ?? false
-            case "integer": valid = value is Int && !Self.isBoolean(value) && (value as? Int ?? 0) > 0
+            case "integer": valid = value is Int && !Self.isBoolean(value) && (value as? Int ?? -1) >= (name == "offset" ? 0 : 1)
             case "boolean": valid = Self.isBoolean(value)
             default: valid = false
             }
@@ -201,7 +217,8 @@ public struct Server {
             return try payload(tool, engine.audit().project)
         case "review_changes":
             let paths = try GitReview.paths(in: workspace, baseline: args["baseline"] as? String)
-            return try payload(tool, engine.audit(only: paths))
+            let audit = try engine.audit(only: path.map { paths.intersection([$0]) } ?? paths)
+            return try report(tool, audit, arguments: args)
         case "get_project_context":
             return try payload(tool, engine.context(query: args["query"] as? String ?? "", budget: args["budget"] as? Int ?? 1_000))
         case "preview_fixes":
@@ -224,7 +241,34 @@ public struct Server {
                   let path, let line, let column = args["column"] as? Int else {
                 throw ForgeError.message("Start the server with --allow-builds and confirm a trusted workspace.")
             }
-            return try payload(tool, SourceKit.hover(in: workspace, path: path, line: line, column: column))
+            let graph = args["targets"] as? Bool == true ? try BuildGraph.resolve(workspace: workspace) : nil
+            let symbol = try SourceKit.hover(in: workspace, path: path, line: line, column: column,
+                navigation: args["definition"] as? Bool == true, references: args["references"] as? Bool == true, graph: graph)
+            return try payload(tool, symbol)
+        case "inspect_targets", "test_project":
+            guard allowBuilds, args["confirm"] as? Bool == true else {
+                throw ForgeError.message("Enable --allow-builds and confirm a trusted workspace.")
+            }
+            let scheme = args["scheme"] as? String
+            let destination = args["destination"] as? String
+            let container = args["container"] as? String
+            let configuration = args["configuration"] as? String
+            if tool.name == "inspect_targets" {
+                return try payload(tool, BuildGraph.resolve(workspace: workspace, scheme: scheme, destination: destination,
+                                                           container: container, configuration: configuration))
+            }
+            guard let scheme, let destination else { throw ForgeError.message("Select a scheme and destination.") }
+            return try payload(tool, Runtime.test(workspace: workspace, scheme: scheme, destination: destination,
+                                                  container: container, configuration: configuration, only: args["only"] as? String,
+                                                  timeout: args["timeout"] as? Int ?? 120))
+        case "get_rule":
+            guard let rule = engine.rules.first(where: { $0.id == args["id"] as? String }) else {
+                throw ForgeError.message("Unknown rule ID.")
+            }
+            return try payload(tool, rule)
+        case "inspect_simulators":
+            let devices = try Runtime.simulators(workspace: workspace)
+            return try payload(tool, devices.filter { $0.available || args["includeUnavailable"] as? Bool == true })
         case "list_simulators":
             return try payload(tool, Doctor.simulators(in: workspace))
         case "generate_report":
@@ -236,8 +280,32 @@ public struct Server {
         case "get_skill":
             return try payload(tool, SkillCatalog(root: catalogPath, near: workspace.root).content(args["name"] as? String ?? ""))
         default:
-            return try payload(tool, engine.audit(category: category))
+            let audit = try engine.audit(category: category, only: path.map { [$0] })
+            return try report(tool, audit, arguments: args)
         }
+    }
+
+    private func report(_ tool: Tool, _ audit: Audit, arguments: [String: Any]) throws -> [String: Any] {
+        if arguments["full"] as? Bool == true { return try payload(tool, audit) }
+        let limit = min(arguments["limit"] as? Int ?? 20, 100)
+        let offset = min(arguments["offset"] as? Int ?? 0, audit.findings.count)
+        let selected = audit.findings.dropFirst(offset).prefix(limit)
+        let findings: [[String: Any]] = selected.map { finding in
+            ["rule": ["id": finding.rule.id, "title": finding.rule.title,
+                      "category": finding.rule.category.rawValue, "confidence": finding.rule.confidence.rawValue],
+             "severity": finding.severity.rawValue, "location": ["path": finding.location.path, "line": finding.location.line],
+             "detail": finding.detail]
+        }
+        let project: [String: Any] = [
+            "name": audit.project.name, "kinds": audit.project.kinds, "fileCount": audit.project.files.count,
+            "sourceCount": audit.project.sources.count, "truncated": audit.project.truncated,
+            "platforms": try JSONSerialization.jsonObject(with: Data(forgeJSON(audit.project.platforms).utf8))
+        ]
+        let size = offset + findings.count
+        var report: [String: Any] = ["schemaVersion": 2, "project": project, "checks": audit.checks,
+                                     "findings": findings, "totalFindings": audit.findings.count, "offset": offset]
+        if size < audit.findings.count { report["nextOffset"] = size }
+        return [tool.output: report]
     }
 
     private func payload<T: Encodable>(_ tool: Tool, _ object: T) throws -> [String: Any] {

@@ -1,9 +1,9 @@
 import Foundation
 
-public let forgeVersion = "0.1.0"
+public let forgeVersion = "0.2.0"
 
 public enum Category: String, Codable, CaseIterable, Sendable {
-    case quality, accessibility, performance, architecture, compatibility, security, dependencies, privacy, localization, modernize
+    case quality, design, accessibility, performance, architecture, compatibility, security, dependencies, privacy, localization, modernize
 }
 
 public enum Severity: String, Codable, CaseIterable, Sendable {
@@ -109,11 +109,12 @@ public struct Configuration: Codable, Sendable {
     public var maxFiles: Int = 5_000
     public var maxFileBytes: Int = 512_000
     public var maxBranchPoints: Int = 12
+    public var persistentIndex = false
 
     public init() {}
 
     enum CodingKeys: String, CodingKey {
-        case exclude, disabledRules, severities, maxFiles, maxFileBytes, maxBranchPoints
+        case exclude, disabledRules, severities, maxFiles, maxFileBytes, maxBranchPoints, persistentIndex
     }
 
     public init(from decoder: any Decoder) throws {
@@ -125,6 +126,7 @@ public struct Configuration: Codable, Sendable {
         maxFiles = try values.decodeIfPresent(Int.self, forKey: .maxFiles) ?? maxFiles
         maxFileBytes = try values.decodeIfPresent(Int.self, forKey: .maxFileBytes) ?? maxFileBytes
         maxBranchPoints = try values.decodeIfPresent(Int.self, forKey: .maxBranchPoints) ?? maxBranchPoints
+        persistentIndex = try values.decodeIfPresent(Bool.self, forKey: .persistentIndex) ?? persistentIndex
         guard (1...20_000).contains(maxFiles), (1...2_000_000).contains(maxFileBytes),
               (1...1_000).contains(maxBranchPoints) else {
             throw ForgeError.message("Configuration thresholds are outside their supported ranges.")

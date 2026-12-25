@@ -5,15 +5,26 @@ import Darwin
 import Glibc
 #endif
 
+public struct SymbolSite: Codable, Hashable, Sendable {
+    public let path: String
+    public let line: Int
+    public let column: Int
+}
+
 public struct SymbolInspection: Codable, Sendable {
     public let provider: String
     public let location: Location
     public let column: Int
     public let hover: String?
+    public let definitions: [SymbolSite]?
+    public let references: [SymbolSite]?
+    public let targets: [String]?
 }
 
 public enum SourceKit {
-    public static func hover(in workspace: Workspace, path: String, line: Int, column: Int) throws -> SymbolInspection {
+    public static func hover(in workspace: Workspace, path: String, line: Int, column: Int,
+                             navigation: Bool = false, references: Bool = false,
+                             graph: BuildGraph? = nil) throws -> SymbolInspection {
         let files = try workspace.inventory(deadline: Date().addingTimeInterval(10)).paths
         guard path.hasSuffix(".swift"), files.contains(path), let source = workspace.text(at: path) else {
             throw ForgeError.message("Select a readable Swift file in the project inventory.")
@@ -28,7 +39,8 @@ public enum SourceKit {
         let capabilities = try connection.request("initialize", [
             "rootUri": root,
             "workspaceFolders": [["uri": root, "name": workspace.root.lastPathComponent]],
-            "capabilities": ["general": ["positionEncodings": ["utf-16"]]],
+            "capabilities": ["general": ["positionEncodings": ["utf-16"]],
+                             "textDocument": ["definition": ["linkSupport": true]]],
             "initializationOptions": ["backgroundIndexing": false, "swiftPM": ["forceResolvedVersions": true]]
         ]) as? [String: Any]
         let provider = (capabilities?["serverInfo"] as? [String: Any])?["name"] as? String ?? "SourceKit-LSP"
@@ -36,14 +48,40 @@ public enum SourceKit {
         try connection.send("textDocument/didOpen", [
             "textDocument": ["uri": uri, "languageId": "swift", "version": 1, "text": source]
         ])
-        let result = try connection.request("textDocument/hover", [
-            "textDocument": ["uri": uri], "position": ["line": line - 1, "character": column - 1]
-        ]) as? [String: Any]
-        try? connection.send("textDocument/didClose", ["textDocument": ["uri": uri]])
-        _ = try? connection.request("shutdown", [:])
-        try? connection.send("exit", [:])
+        defer {
+            try? connection.send("textDocument/didClose", ["textDocument": ["uri": uri]])
+            _ = try? connection.request("shutdown", [:])
+            try? connection.send("exit", [:])
+        }
+        let position: [String: Any] = ["textDocument": ["uri": uri], "position": ["line": line - 1, "character": column - 1]]
+        let result = try connection.request("textDocument/hover", position) as? [String: Any]
+        let definitions = navigation || references ?
+            try sites(connection.request("textDocument/definition", position), workspace: workspace) : nil
+        var usages: [SymbolSite]?
+        if references {
+            var parameters = position
+            parameters["context"] = ["includeDeclaration": false]
+            usages = try sites(connection.request("textDocument/references", parameters), workspace: workspace)
+        }
+        let relevantPaths = Set([path] + (definitions ?? []).map(\.path))
+        let targets = graph?.targets.filter { !$0.sources.allSatisfy { !relevantPaths.contains($0) } }.map(\.name)
         return SymbolInspection(provider: provider, location: Location(path, line), column: column,
-                                hover: description(result?["contents"]))
+                                hover: description(result?["contents"]).map { String($0.prefix(6_000)) },
+                                definitions: definitions, references: usages, targets: targets)
+    }
+
+    private static func sites(_ value: Any?, workspace: Workspace) -> [SymbolSite] {
+        let rows = value as? [[String: Any]] ?? (value as? [String: Any]).map { [$0] } ?? []
+        let sites = rows.prefix(300).compactMap { row -> SymbolSite? in
+            guard let uri = row["targetUri"] as? String ?? row["uri"] as? String,
+                  let url = URL(string: uri), url.isFileURL, let path = workspace.relativePath(url),
+                  let range = row["targetSelectionRange"] as? [String: Any] ?? row["range"] as? [String: Any],
+                  let start = range["start"] as? [String: Int],
+                  let line = start["line"], let column = start["character"],
+                  (0..<1_000_000).contains(line), (0..<1_000_000).contains(column) else { return nil }
+            return SymbolSite(path: path, line: line + 1, column: column + 1)
+        }
+        return Array(Set(sites).sorted { ($0.path, $0.line, $0.column) < ($1.path, $1.line, $1.column) }.prefix(60))
     }
 
     private static func description(_ contents: Any?) -> String? {

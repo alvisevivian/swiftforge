@@ -16,7 +16,7 @@ public struct CommandResult: Codable, Sendable {
 public enum LocalTool {
     public static func run(_ command: [String], at root: URL, timeout: TimeInterval = 10,
                            outputLimit: Int = 192_000, preservePrefix: Bool = false,
-                           input: Data? = nil) throws -> CommandResult {
+                           input: Data? = nil, stdoutOnly: Bool = false) throws -> CommandResult {
         guard let executable = command.first, executable.hasPrefix("/") else {
             throw ForgeError.message("An absolute executable is required.")
         }
@@ -43,7 +43,7 @@ public enum LocalTool {
         defer { if input != nil { try? inputHandle.close() } }
         process.standardInput = inputHandle
         process.standardOutput = handle
-        process.standardError = handle
+        process.standardError = stdoutOnly ? FileHandle.nullDevice : handle
         let completed = DispatchSemaphore(value: 0)
         process.terminationHandler = { _ in completed.signal() }
         try process.run()
@@ -193,7 +193,7 @@ public enum Doctor {
         #endif
     }
 
-    private static func swiftExecutable() throws -> String {
+    static func swiftExecutable() throws -> String {
         let path = ProcessInfo.processInfo.environment["PATH"] ?? ""
         for folder in path.split(separator: ":") where folder.hasPrefix("/") {
             let executable = String(folder) + "/swift"

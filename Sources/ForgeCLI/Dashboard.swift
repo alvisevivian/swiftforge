@@ -43,6 +43,9 @@ private struct TerminalDashboard {
     var collapsed: Set<String> = []
     var status = ""
     var detailOffset = 0
+    var frameRows: [String] = []
+    var frameSize = (0, 0)
+    private var benchmarkCache: [Row]?
     var pendingSkill: (name: String, update: Bool)?
 
     init(workspace: Workspace, color: Bool, reducedMotion: Bool, benchmarkPaths: [String]) throws {
@@ -79,8 +82,9 @@ private struct TerminalDashboard {
         try refresh(animated: true)
         while true {
             let size = dimensions()
-            write("\u{1B}[H\u{1B}[2J" + frame(width: size.0, height: size.1, ansi: color))
+            render(size: size)
             guard let key = readKey() else { break }
+            if key.isEmpty { continue }
             if key == "\u{3}" || key == "\u{4}" { break }
             if let pendingSkill {
                 self.pendingSkill = nil
@@ -101,13 +105,23 @@ private struct TerminalDashboard {
             if search {
                 if key == "\r" || key == "\u{1B}" { search = false }
                 else if key == "\u{7F}" { if !query.isEmpty { query.removeLast() } }
-                else if key.count == 1, key.first?.isASCII == true { query.append(key) }
+                else if key.count == 1, !key.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) { query.append(key) }
                 selected = 0
                 continue
             }
             let all = Tab.allCases
             switch key {
             case "q": return
+            case "1", "2", "3", "4", "5", "6":
+                if let index = Int(key), all.indices.contains(index - 1) {
+                    tab = all[index - 1]
+                    selected = 0
+                    detailOffset = 0
+                }
+            case "g", "\u{1B}[H": selected = 0; detailOffset = 0
+            case "G", "\u{1B}[F": selected = max(0, rows().count - 1); detailOffset = 0
+            case "\u{1B}[5~": selected = max(0, selected - max(4, size.1 - 11)); detailOffset = 0
+            case "\u{1B}[6~": selected = min(max(0, rows().count - 1), selected + max(4, size.1 - 11)); detailOffset = 0
             case "\t", "l", "\u{1B}[C":
                 tab = all[((all.firstIndex(of: tab) ?? 0) + 1) % all.count]
                 selected = 0
@@ -127,7 +141,10 @@ private struct TerminalDashboard {
                 default: minimum = nil
                 }
                 selected = 0
-            case "r": try refresh(animated: true)
+            case "r":
+                try refresh(animated: true)
+                frameRows = []
+                selected = min(selected, max(0, rows().count - 1))
             case "i", "u":
                 if tab == .skills, rows().indices.contains(selected) {
                     pendingSkill = (rows()[selected].key, key == "u")
@@ -168,7 +185,8 @@ private struct TerminalDashboard {
         }
         let start = Date()
         audit = try engine.audit()
-        plan = try engine.fixes()
+        plan = try engine.fixes(snapshot: audit)
+        benchmarkCache = benchmarkRows()
         status = "Analysis complete in \(String(format: "%.2f", Date().timeIntervalSince(start)))s"
     }
 
@@ -238,7 +256,7 @@ private struct TerminalDashboard {
                     detail: [$0.name, "", $0.description, "", "i  Install in project", "u  Update managed skill"])
             }
         case .bench:
-            items = benchmarkRows()
+            items = benchmarkCache ?? benchmarkRows()
         }
         guard !query.isEmpty else { return items }
         return items.filter { $0.key.localizedCaseInsensitiveContains(query) || $0.label.localizedCaseInsensitiveContains(query)
@@ -246,7 +264,8 @@ private struct TerminalDashboard {
     }
 
     private func benchmarkRows() -> [Row] {
-        let files = benchmarkPaths.isEmpty ? ["Benchmarks/Results/local-smoke.json"] : benchmarkPaths
+        let stable = ["Benchmarks/Results/v0.2.0-suite.json", "Benchmarks/Results/local-suite.json", "Benchmarks/Results/local-smoke.json"]
+        let files = benchmarkPaths.isEmpty ? stable.filter { FileManager.default.fileExists(atPath: $0) } : benchmarkPaths
         return files.flatMap { path -> [Row] in
             let url = URL(fileURLWithPath: path)
             guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size < 2_000_000,
@@ -260,9 +279,12 @@ private struct TerminalDashboard {
                 let completed = group.filter { $0["success"] as? Bool == true }.count
                 let seconds = group.compactMap { $0["seconds"] as? Double }.reduce(0, +)
                 let calls = group.compactMap { $0["mcp_calls"] as? Int }.reduce(0, +)
+                let tokens = group.compactMap { $0["prompt_tokens"] as? Int }.reduce(0, +)
+                let failures = group.filter { $0["success"] as? Bool != true }.compactMap { $0["task"] as? String }
                 return Row(key: mode, label: "\(mode)  \(completed)/\(group.count) passed",
                            detail: [model, path, "", "\(completed) of \(group.count) passed",
-                                    "\(String(format: "%.1f", seconds)) s total", "\(calls) MCP calls"])
+                                    "\(String(format: "%.1f", seconds)) s total", "\(calls) MCP calls", "\(tokens) reported prompt tokens",
+                                    "", "Failed tasks"] + (failures.isEmpty ? ["None"] : failures))
             }
         }
     }
@@ -281,9 +303,10 @@ private struct TerminalDashboard {
         let counts = Severity.allCases.map { severity in
             "\(audit?.findings.count { $0.severity == severity } ?? 0) \(severity.rawValue)"
         }.joined(separator: "  ·  ")
-        let tabs = Tab.allCases.map { item in
+        let tabs = Tab.allCases.enumerated().map { index, item in
             let title = narrow && item == .dependencies ? "Deps" : item.rawValue
-            return item == tab ? "[\(title)]" : title
+            let label = narrow ? title : "\(index + 1) \(title)"
+            return item == tab ? "[\(label)]" : label
         }.joined(separator: narrow ? " " : "   ")
         var result = [
             "  " + style("◈  SWIFTFORGE", code: "1;38;5;209", ansi: ansi) + "   " +
@@ -292,7 +315,7 @@ private struct TerminalDashboard {
             "  " + style(String(repeating: "─", count: width - 4), code: "38;5;239", ansi: ansi),
             "  " + style(trim(tabs, to: width - 4), code: "38;5;209", ansi: ansi),
             "",
-            "  " + style(narrow ? "  \(tab.rawValue.uppercased())" : pad("  \(tab.rawValue.uppercased())", to: listWidth) + "   DETAILS",
+            "  " + style(narrow ? "  \(tab.rawValue.uppercased())" : pad("  \(tab.rawValue.uppercased())  ·  \(values.count)", to: listWidth) + "   DETAILS",
                          code: "1;38;5;247", ansi: ansi)
         ]
         for index in 0..<listRows {
@@ -327,6 +350,25 @@ private struct TerminalDashboard {
         return result.joined(separator: "\r\n")
     }
 
+    private mutating func render(size: (Int, Int)) {
+        if frameSize == size && !frameRows.isEmpty {
+            let next = frame(width: size.0, height: size.1, ansi: color).components(separatedBy: "\r\n")
+            var changes = ""
+            for row in 0..<max(frameRows.count, next.count) {
+                let old = frameRows.indices.contains(row) ? frameRows[row] : ""
+                let new = next.indices.contains(row) ? next[row] : ""
+                if old != new { changes += "\u{1B}[\(row + 1);1H\u{1B}[2K" + new }
+            }
+            if !changes.isEmpty { write(changes) }
+            frameRows = next
+        } else {
+            let next = frame(width: size.0, height: size.1, ansi: color)
+            write("\u{1B}[H\u{1B}[2J" + next)
+            frameRows = next.components(separatedBy: "\r\n")
+            frameSize = size
+        }
+    }
+
     private func dimensions() -> (Int, Int) {
         var size = winsize()
         _ = ioctl(STDOUT_FILENO, UInt(TIOCGWINSZ), &size)
@@ -337,6 +379,10 @@ private struct TerminalDashboard {
     }
 
     private func readKey() -> String? {
+        var terminal = pollfd(fd: STDIN_FILENO, events: Int16(POLLIN), revents: 0)
+        let ready = poll(&terminal, 1, 200)
+        if ready == 0 || (ready < 0 && errno == EINTR) { return "" }
+        guard ready > 0 else { return nil }
         var byte: UInt8 = 0
         guard read(STDIN_FILENO, &byte, 1) == 1 else { return nil }
         var data = [byte]
@@ -346,6 +392,13 @@ private struct TerminalDashboard {
                 guard poll(&descriptor, 1, 28) == 1, read(STDIN_FILENO, &byte, 1) == 1 else { break }
                 data.append(byte)
                 if data.count >= 3, (65...90).contains(byte) || byte == 126 { break }
+            }
+        } else if byte >= 0xC2 {
+            let remaining = byte < 0xE0 ? 1 : byte < 0xF0 ? 2 : 3
+            for _ in 0..<remaining {
+                var descriptor = pollfd(fd: STDIN_FILENO, events: Int16(POLLIN), revents: 0)
+                guard poll(&descriptor, 1, 28) == 1, read(STDIN_FILENO, &byte, 1) == 1 else { break }
+                data.append(byte)
             }
         }
         return String(decoding: data, as: UTF8.self)

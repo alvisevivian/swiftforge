@@ -51,7 +51,7 @@ struct ProjectMetadata {
         default:
             if path.hasSuffix(".xcconfig") { inspectBuildSettings(path, text) }
             if path.hasSuffix(".xcstrings") { inspectCatalog(text) }
-            if path.hasSuffix(".xcprivacy") || path.hasSuffix(".plist") { inspectPlist(path, text) }
+            if path.hasSuffix(".xcprivacy") || path.hasSuffix(".plist") || path.hasSuffix(".entitlements") { inspectPlist(path, text) }
         }
     }
 
@@ -106,6 +106,28 @@ struct ProjectMetadata {
         if (ats?["NSAllowsArbitraryLoads"] as? Bool) == true {
             evidence.append(Evidence(id: "security.ats", line: text.line(of: "NSAllowsArbitraryLoads"), detail: "NSAllowsArbitraryLoads is enabled."))
         }
+        if let domains = ats?["NSExceptionDomains"] as? [String: [String: Any]] {
+            let count = domains.values.count(where: { ($0["NSExceptionAllowsInsecureHTTPLoads"] as? Bool) == true })
+            if count > 0 { add("security.ats-domain", text, "NSExceptionAllowsInsecureHTTPLoads", "\(count) domain exceptions allow insecure HTTP.") }
+        }
+        if path.hasSuffix(".entitlements"), ["get-task-allow", "com.apple.security.get-task-allow"].contains(where: {
+            (plist[$0] as? Bool) == true
+        }) {
+            add("security.debug-entitlement", text, "get-task-allow", "An entitlement file enables debugger attachment.")
+        }
+        if path.hasSuffix(".xcprivacy") {
+            if let records = plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]] {
+                let missing = records.count { entry in
+                    guard let reasons = entry["NSPrivacyAccessedAPITypeReasons"] as? [String] else { return true }
+                    return reasons.allSatisfy { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+                }
+                if missing > 0 { add("privacy.missing-reasons", text, "NSPrivacyAccessedAPITypes", "\(missing) API entries have no declared reasons.") }
+            }
+            if let domains = plist["NSPrivacyTrackingDomains"] as? [String], !domains.isEmpty,
+               (plist["NSPrivacyTracking"] as? Bool) != true {
+                add("privacy.tracking-inconsistent", text, "NSPrivacyTrackingDomains", "Tracking domains are set without NSPrivacyTracking enabled.")
+            }
+        }
         for key in plist.keys.sorted() where key.hasSuffix("UsageDescription") {
             if let value = plist[key] as? String, value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 evidence.append(Evidence(id: "privacy.usage-description", line: text.line(of: key), detail: key))
@@ -115,19 +137,47 @@ struct ProjectMetadata {
 
     private mutating func inspectCatalog(_ text: String) {
         let json = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any]
-        let strings = json?["strings"] as? [String: [String: Any]] ?? [:]
+        guard let source = json?["sourceLanguage"] as? String, !source.isEmpty,
+              let strings = json?["strings"] as? [String: [String: Any]] else {
+            add("localization.catalog-invalid", text, "sourceLanguage", "Expected a source language and strings dictionary.")
+            return
+        }
         var count = 0
-        for record in strings.values {
+        var mismatches = 0
+        let regex = #"%(?:([1-9][0-9]*)\$)?(?:[-+#0 ]*\d*(?:\.\d+)?)?(?:hh|ll|[hljztL])?([@diuoxXfFeEgGaAcsp])"#
+        func arguments(_ value: String) -> [String] {
+            value.replacingOccurrences(of: "%%", with: "").captures(regex).enumerated().map { index, match in
+                let position = match[0].isEmpty ? String(index + 1) : match[0]
+                return position + ":" + match[1]
+            }.sorted()
+        }
+        func reviewStates(_ dictionary: [String: Any]) -> Int {
+            let unit = dictionary["stringUnit"] as? [String: Any]
+            let own = ["stale", "needs_review", "new"].contains(unit?["state"] as? String ?? "") ? 1 : 0
+            return dictionary.values.compactMap { $0 as? [String: Any] }.reduce(own) { $0 + reviewStates($1) }
+        }
+        for (key, record) in strings {
             let localizations = record["localizations"] as? [String: [String: Any]] ?? [:]
-            for localization in localizations.values {
-                let unit = localization["stringUnit"] as? [String: Any]
-                if let state = unit?["state"] as? String, ["stale", "needs_review", "new"].contains(state) { count += 1 }
+            let sourceUnit = localizations[source]?["stringUnit"] as? [String: Any]
+            let sourceArgs = arguments(sourceUnit?["value"] as? String ?? key)
+            for (locale, localization) in localizations {
+                count += reviewStates(localization)
+                guard locale != source, let unit = localization["stringUnit"] as? [String: Any],
+                      let value = unit["value"] as? String else { continue }
+                if arguments(value) != sourceArgs { mismatches += 1 }
             }
             if record["extractionState"] as? String == "stale" { count += 1 }
+        }
+        if mismatches > 0 {
+            add("localization.placeholder-mismatch", text, "localizations", "\(mismatches) translations have a different format argument signature.")
         }
         if count > 0 {
             evidence.append(Evidence(id: "localization.catalog-state", line: 1, detail: "\(count) catalog states need review."))
         }
+    }
+
+    private mutating func add(_ id: String, _ text: String, _ key: String, _ detail: String) {
+        evidence.append(Evidence(id: id, line: text.line(of: key), detail: detail))
     }
 
     private static func dependencyName(_ location: String) -> String {
