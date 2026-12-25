@@ -14,7 +14,7 @@ SwiftForge gives developers and agents a shared view of a Swift project. Inspect
 
 ## Quick start
 
-Build from source with Swift 6.1 or later. On macOS, use Xcode's Swift toolchain. A GitHub release also provides macOS archives and a Homebrew formula when packaging succeeds.
+Build from source with Swift 6.1 or later. On macOS, use Xcode's Swift toolchain. The first release also provides macOS archives for Apple Silicon and Intel.
 
 ```bash
 git clone https://github.com/alvisevivian/swiftforge.git
@@ -31,10 +31,12 @@ On Linux, use `swift build` and `swift build --show-bin-path` in place of the co
 
 Download the archive for your architecture from [GitHub Releases](https://github.com/alvisevivian/swiftforge/releases). Extract it and add its `bin` directory to `PATH`. Keep `share/swiftforge` alongside `bin` so the executable can find the skills and benchmark fixtures.
 
-For Homebrew, download the release's `swiftforge.rb` and install the verified local formula.
+For Homebrew, use this repository as a tap. Review the [formula](Formula/swiftforge.rb) before trusting it.
 
 ```bash
-brew install --formula ./swiftforge.rb
+brew tap alvisevivian/swiftforge https://github.com/alvisevivian/swiftforge.git
+brew trust --formula alvisevivian/swiftforge/swiftforge
+brew install alvisevivian/swiftforge/swiftforge
 swiftforge --version
 ```
 

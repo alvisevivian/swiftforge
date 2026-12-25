@@ -10,7 +10,8 @@ The local workspace and public GitHub repository started empty. The build uses t
 - [x] Build and smoke-test Apple Silicon release packaging.
 - [x] Capture actual ANSI findings and diff frames from TrailLog.
 - [x] Add GitHub workflows, contribution material and release packaging.
-- [ ] Verify hosted CI and both GitHub release architectures.
+- [x] Verify hosted macOS and Linux CI, publish v0.1.0 and smoke-test both macOS release archives.
+- [x] Verify both release archive SHA-256 digests and add the Homebrew formula to this repository as a tap.
 - [x] Record the full local benchmark run with 32 trials and one compilation success per mode.
 - [x] Track deeper semantic rule and SDK work in the public roadmap.
 

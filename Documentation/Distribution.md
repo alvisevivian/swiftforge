@@ -20,11 +20,15 @@ macOS binaries target macOS 14 or newer. Xcode is required for Apple SDK builds 
 
 ## Homebrew
 
-Download the versioned `swiftforge.rb` asset next to the release archives. Review the formula before loading it. It selects the architecture and verifies the binary archive's SHA-256 digest.
+Add the SwiftForge repository as a tap. The [formula](../Formula/swiftforge.rb) selects the architecture and verifies the binary archive's SHA-256 digest. If your Homebrew version requires tap trust, review the formula and run the trust command before installing.
 
 ```bash
-brew install --formula ./swiftforge.rb
+brew tap alvisevivian/swiftforge https://github.com/alvisevivian/swiftforge.git
+brew trust --formula alvisevivian/swiftforge/swiftforge
+brew install alvisevivian/swiftforge/swiftforge
 swiftforge skills list
 ```
 
-SwiftForge ships the formula through this repository's release. [Homebrew Formula Cookbook](https://docs.brew.sh/Formula-Cookbook.html)
+The packaged `swiftforge.rb` release asset is an auditable copy of the formula. When publishing a new version, update the tap’s `Formula/swiftforge.rb` from the generated release asset.
+
+[Homebrew tap documentation](https://docs.brew.sh/Taps) · [Homebrew Formula Cookbook](https://docs.brew.sh/Formula-Cookbook.html)
