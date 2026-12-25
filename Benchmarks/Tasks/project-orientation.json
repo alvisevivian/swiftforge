@@ -1,0 +1,15 @@
+{
+  "id": "project-orientation",
+  "skill": "project-audit",
+  "prompt": "Orient a developer in this Swift package. Identify the ownership and dependency claims supported by the complete fixture.",
+  "options": {
+    "actor-owner": "JournalStore owns the mutable entries and serializes access.",
+    "mac-and-ios": "The manifest explicitly names iOS and macOS.",
+    "remote-dependency": "The package declares a remote dependency.",
+    "swiftui-required": "The store depends directly on SwiftUI."
+  },
+  "expected": [
+    "actor-owner",
+    "mac-and-ios"
+  ]
+}

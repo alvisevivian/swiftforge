@@ -1,0 +1,14 @@
+{
+  "id": "accessible-toolbar",
+  "skill": "apple-accessibility",
+  "prompt": "Review the toolbar implementation for accessibility. Identify concerns directly supported by source. An info graphic inside a descriptive control is not automatically a missing name.",
+  "options": {
+    "bookmark-name": "The bookmark control uses an image-only label and needs a meaningful accessible name verified.",
+    "route-name": "The route control lacks a textual name.",
+    "no-buttons": "The toolbar contains no semantic buttons.",
+    "decorative-hidden": "The bookmark control itself is explicitly hidden from accessibility."
+  },
+  "expected": [
+    "bookmark-name"
+  ]
+}

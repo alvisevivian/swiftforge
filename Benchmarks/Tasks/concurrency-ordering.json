@@ -1,0 +1,13 @@
+{
+  "id": "concurrency-ordering",
+  "skill": "swift-concurrency",
+  "prompt": "Review the actor for a race involving stale asynchronous search results. The latest request should own results; older results may finish later.",
+  "options": {
+    "stale-write": "An earlier async request can overwrite results written by a later request.",
+    "missing-actor": "The store is a non-isolated class.",
+    "blocking-sleep": "The store calls Thread.sleep."
+  },
+  "expected": [
+    "stale-write"
+  ]
+}

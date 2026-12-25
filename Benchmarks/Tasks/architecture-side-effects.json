@@ -1,0 +1,13 @@
+{
+  "id": "architecture-side-effects",
+  "skill": "swift-architecture",
+  "prompt": "Find one responsibility concern that would make offline testing a checkout policy difficult. Do not equate protocol count with architecture quality.",
+  "options": {
+    "network-in-policy": "Checkout policy directly initiates a URLSession request.",
+    "already-injected": "The HTTP transport is injected through the initializer.",
+    "cycle": "The fixture demonstrates a module import cycle."
+  },
+  "expected": [
+    "network-in-policy"
+  ]
+}

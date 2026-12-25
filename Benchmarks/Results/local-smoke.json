@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "model": "qwen3.5:9b-q4_K_M",
+  "provider": "http://127.0.0.1:11434/v1",
+  "host": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "release": "27.0.0"
+  },
+  "settings": {
+    "temperature": 0,
+    "completion_limit": 768,
+    "request_timeout_seconds": 65,
+    "repetitions": 1,
+    "tool_call_budget_per_trial": 6,
+    "reasoning_effort": "none"
+  },
+  "runs": [
+    {
+      "iteration": 1,
+      "task": "accessible-toolbar",
+      "mode": "baseline",
+      "mcp_calls": 0,
+      "mcp_tools": [],
+      "request_count": 1,
+      "prompt_tokens": 251,
+      "completion_tokens": 8,
+      "seconds": 0.87,
+      "answer": "{\"findings\":[\"route-name\"]}",
+      "success": false,
+      "correctness": false,
+      "compile": null,
+      "detected": 0,
+      "resolved": 0,
+      "false_positives": 1,
+      "evaluation_seconds": 0.0
+    },
+    {
+      "iteration": 1,
+      "task": "accessible-toolbar",
+      "mode": "skills",
+      "mcp_calls": 0,
+      "mcp_tools": [],
+      "request_count": 1,
+      "prompt_tokens": 453,
+      "completion_tokens": 26,
+      "seconds": 2.117,
+      "answer": "{\n  \"findings\": [\n    \"bookmark-name\",\n    \"route-name\"\n  ]\n}",
+      "success": false,
+      "correctness": false,
+      "compile": null,
+      "detected": 1,
+      "resolved": 0,
+      "false_positives": 1,
+      "evaluation_seconds": 0.0
+    },
+    {
+      "iteration": 1,
+      "task": "accessible-toolbar",
+      "mode": "mcp",
+      "mcp_calls": 1,
+      "mcp_tools": [
+        "check_accessibility"
+      ],
+      "request_count": 2,
+      "prompt_tokens": 2044,
+      "completion_tokens": 29,
+      "seconds": 8.968,
+      "answer": "```json\n{\"findings\":[\"bookmark-name\"]}\n```",
+      "success": true,
+      "correctness": true,
+      "compile": null,
+      "detected": 1,
+      "resolved": 0,
+      "false_positives": 0,
+      "evaluation_seconds": 0.0
+    },
+    {
+      "iteration": 1,
+      "task": "accessible-toolbar",
+      "mode": "full",
+      "mcp_calls": 2,
+      "mcp_tools": [
+        "check_accessibility",
+        "check_accessibility"
+      ],
+      "request_count": 3,
+      "prompt_tokens": 3109,
+      "completion_tokens": 40,
+      "seconds": 9.398,
+      "answer": "{\"findings\":[\"bookmark-name\"]}",
+      "success": true,
+      "correctness": true,
+      "compile": null,
+      "detected": 1,
+      "resolved": 0,
+      "false_positives": 0,
+      "evaluation_seconds": 0.0
+    }
+  ]
+}

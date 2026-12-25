@@ -1,0 +1,23 @@
+{
+  "id": "bug-pagination",
+  "skill": "swift-testing",
+  "prompt": "Fix nextPage so exactly divisible totals do not expose an extra page, zero and negative page sizes return nil, and valid pages remain zero-based. Retain the function signature.",
+  "options": {
+    "phantom-page": "Integer division combined with an inclusive bound can expose a nonexistent page.",
+    "zero-divisor": "A zero page size can cause division by zero.",
+    "infinite-loop": "The function contains an unbounded loop."
+  },
+  "expected": [
+    "phantom-page",
+    "zero-divisor"
+  ],
+  "patch": {
+    "required": [
+      "func nextPage(current: Int, pageSize: Int, total: Int) -> Int?",
+      "pageSize > 0"
+    ],
+    "forbidden": [
+      "candidate <= total / pageSize"
+    ]
+  }
+}

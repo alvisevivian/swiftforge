@@ -1,0 +1,22 @@
+{
+  "id": "swiftui-empty-state",
+  "skill": "swiftui-design",
+  "prompt": "Add a native zero-results empty state to TrailSearch. Keep the existing initialized API and List when results exist. Use ContentUnavailableView on the fixture's macOS 14+ target.",
+  "options": {
+    "empty-list": "An empty search renders no explanatory content.",
+    "missing-input": "The view has no query input.",
+    "mutable-binding": "The view mutates its matches binding."
+  },
+  "expected": [
+    "empty-list"
+  ],
+  "patch": {
+    "required": [
+      "struct TrailSearch",
+      "ContentUnavailableView",
+      "matches.isEmpty",
+      "let query: String",
+      "List("
+    ]
+  }
+}

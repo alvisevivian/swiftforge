@@ -1,0 +1,25 @@
+{
+  "id": "navigation-migration",
+  "skill": "swift-migration",
+  "prompt": "Modernize the single-column navigation container for a macOS 14+ fixture while keeping the route and the existing view name.",
+  "options": {
+    "legacy-container": "The screen uses NavigationView even though its deployment accepts NavigationStack.",
+    "missing-route": "The screen has no NavigationLink.",
+    "split-required": "The implementation requires three persistent columns."
+  },
+  "expected": [
+    "legacy-container"
+  ],
+  "patch": {
+    "required": [
+      "struct SettingsRoot",
+      "NavigationStack",
+      "NavigationLink",
+      "Units",
+      "Metric"
+    ],
+    "forbidden": [
+      "NavigationView"
+    ]
+  }
+}

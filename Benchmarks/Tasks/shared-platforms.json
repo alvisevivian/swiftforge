@@ -1,0 +1,13 @@
+{
+  "id": "shared-platforms",
+  "skill": "cross-platform-swift",
+  "prompt": "Review the shared target against the manifest. Identify the imports or declarations that are incompatible with a destination when used unconditionally.",
+  "options": {
+    "uikit-mac": "The shared source imports UIKit unconditionally even though the package declares macOS.",
+    "foundation-watch": "Foundation is unavailable on watchOS.",
+    "mac-excluded": "The package excludes macOS."
+  },
+  "expected": [
+    "uikit-mac"
+  ]
+}

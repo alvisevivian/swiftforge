@@ -1,0 +1,11 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Trails": {
+      "localizations": {
+        "it": { "stringUnit": { "state": "needs_review", "value": "Sentieri" } }
+      }
+    }
+  },
+  "version": "1.0"
+}
