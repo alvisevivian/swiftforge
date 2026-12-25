@@ -2,7 +2,7 @@
   <img src="Assets/Branding/banner.png" alt="SwiftForge" width="100%">
 </p>
 
-<h1 align="center">Read the project before you change it.</h1>
+<h1 align="center">Swift tooling for developers and AI agents</h1>
 
 <p align="center">
   Local analysis, terminal tools, and Agent Skills for Swift and Apple development.
