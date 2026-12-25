@@ -14,7 +14,10 @@ class Swiftforge < Formula
   version "${tag#v}"
   license "MIT"
   depends_on :macos
-  depends_on macos: :sonoma
+
+  on_macos do
+    depends_on macos: :sonoma
+  end
 
   on_arm do
     url "https://github.com/alvisevivian/swiftforge/releases/download/$tag/swiftforge-$tag-macos-arm64.tar.gz"

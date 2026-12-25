@@ -4,7 +4,10 @@ class Swiftforge < Formula
   version "0.1.0"
   license "MIT"
   depends_on :macos
-  depends_on macos: :sonoma
+
+  on_macos do
+    depends_on macos: :sonoma
+  end
 
   on_arm do
     url "https://github.com/alvisevivian/swiftforge/releases/download/v0.1.0/swiftforge-v0.1.0-macos-arm64.tar.gz"
