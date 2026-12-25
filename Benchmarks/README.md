@@ -38,3 +38,16 @@ Model: `qwen3.5:9b-q4_K_M`, Apple Silicon, Ollama over loopback, one trial per m
 This classification task had no patch or compile step. See [the complete run](Results/local-smoke.json) for raw answers, measurements and settings.
 
 [Ollama OpenAI compatibility](https://docs.ollama.com/api/openai-compatibility)
+
+## Eight-task local suite
+
+The same model ran all eight tasks once per mode, with reasoning effort `none` and a 45-second per-request timeout. The experiment used the [original fixture and skill revision](https://github.com/alvisevivian/swiftforge/tree/2dcc62d). The table shows sums from the [32 measured trials](Results/local-suite.json). Compilation was applicable to three tasks per mode.
+
+| Mode | Passed | Patches type-checked | Patches met criteria | False positives counted | Invalid outputs | MCP calls | Prompt / completion tokens | Inference + tool time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 5/8 | 1/3 | 1/3 | 4 | 0 | 0 | 1,736 / 473 | 46.64 s |
+| Skills | 5/8 | 1/3 | 1/3 | 3 | 0 | 0 | 3,336 / 380 | 46.94 s |
+| MCP | 5/8 | 1/3 | 0/3 | 3 | 0 | 8 | 15,215 / 831 | 93.25 s |
+| Full | 5/8 | 1/3 | 1/3 | 1 | 1 | 13 | 22,917 / 957 | 121.41 s |
+
+Invalid output counts as a failed task and is excluded from false-positive counting. Every mode passed five tasks. The tool-enabled modes consumed more tokens and elapsed time in this run. More repetitions and models are needed for conclusions beyond these fixtures.

@@ -7,7 +7,7 @@ description: Use when sharing Swift modules across Apple platforms or moving pla
 
 ## Workflow
 
-1. Inventory product targets and imports; place portable models and protocols in shared targets.
+1. Inventory product targets and imports. Place portable models and protocols in shared targets.
 2. Isolate adapters by actual platform or SDK capability and distinguish canImport from runtime API availability.
 
 Use `swiftforge compatibility` from the project or call Forge MCP `check_platform_compatibility` for project evidence. Follow the file references into the affected targets. Use the project toolchain or an applicable device for the verification below.

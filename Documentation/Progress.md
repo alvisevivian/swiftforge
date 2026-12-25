@@ -11,7 +11,7 @@ The local workspace and public GitHub repository started empty. The build uses t
 - [x] Capture actual ANSI findings and diff frames from TrailLog.
 - [x] Add GitHub workflows, contribution material and release packaging.
 - [ ] Verify hosted CI and both GitHub release architectures.
-- [ ] Record the full local benchmark run.
+- [x] Record the full local benchmark run with 32 trials and one compilation success per mode.
 - [x] Track deeper semantic rule and SDK work in the public roadmap.
 
 The local Ollama installation exposed a Qwen 3.5 9B completion model, a custom alias and a separate embedding model. Standard local OpenAI-compatible discovery did not expose a separate MLX text-generation endpoint. The MLX-related Hugging Face caches observed on this host were audio or video models. No model downloads or paid APIs were used.

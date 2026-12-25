@@ -110,7 +110,7 @@ ForgeCore inventories sources and settings, evaluates configurable rules, ranks 
 
 ForgeBench runs equivalent tasks in four modes: a baseline, Skills, MCP and the full combination. It records exact-label accuracy, false positives, patch criteria, compiler type-checks where applicable, actual tool calls, available token counts and elapsed time. The runner accepts loopback inference endpoints and bundled fixtures.
 
-The [local smoke run](Benchmarks/Results/local-smoke.json) covers one accessibility task on Qwen 3.5 9B. Both MCP-enabled trials correctly identified the missing bookmark label. The baseline and Skills-only trials produced false positives on the route control. This is one trial per mode. See the [methodology and results](Benchmarks/README.md).
+In the [32-trial local suite](Benchmarks/Results/local-suite.json), Qwen 3.5 9B passed five of eight tasks in each mode. The MCP and full modes both passed the separate accessibility smoke, and accumulated more tokens and time in the full suite. See the [methodology and measured results](Benchmarks/README.md).
 
 ## Documentation
 
