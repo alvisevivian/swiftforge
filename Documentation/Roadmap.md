@@ -1,15 +1,13 @@
 # Roadmap
 
-The first release focuses on an auditable local path from workspace data to CLI, skills, MCP and benchmark evidence.
+The v0.2.0 release adds a persistent source index, resolved SwiftPM and Xcode target evidence, SourceKit-LSP definition and references, Xcode runtime test summaries, compact MCP reports and an expanded rule catalog.
 
 ## Next milestones
 
-- Extend the opt-in SourceKit-LSP integration to bring build-server metadata and semantic resolution into rules that currently inspect syntax and project configuration.
-- Resolve effective Xcode build settings and target membership with opt-in SDK-specific probes.
-- Add broader API-availability data and migration recipes with evidence for their deployment requirements.
-- Expand build result parsing and add explicit, bounded simulator test operations.
-- Add more behavior-based ForgeBench evaluators, repeat trials and compare additional local models.
-- Improve watch scheduling and provide an opt-in persistent index for larger repositories.
-- Expand distribution verification and accessibility coverage of the terminal interface.
+- Read Xcode synchronized groups and implicit dependency edges from build artifacts alongside explicit project membership.
+- Expand curated, SDK-verified availability entries and track conditional compilation with target-specific Swift build arguments.
+- Feed more SourceKit-LSP symbol resolutions into rule decisions and add richer cross-module navigation evidence.
+- Increase simulator, hardware accessibility and runtime verification on hosts with the required destinations.
+- Repeat comparable model experiments across additional suitable local models and expand behavior-based evaluation of model patches.
 
-Issues and public pull requests will track implementation and scope.
+See the [development record](Progress.md) for verified scope and current limitations.

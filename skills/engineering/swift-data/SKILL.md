@@ -17,6 +17,10 @@ Use `swiftforge context "Model ModelContext VersionedSchema"` from the project o
 
 Use an in-memory container for isolated behavior and a copy of a representative persistent store for migration. Verify preservation of relationships, failed migration behavior, and repeated launch.
 
+## Field check
+
+Resolve the target and deployment before using SwiftData. Exercise both an in-memory container and one migration from a previous persisted schema with representative records.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/swiftdata)

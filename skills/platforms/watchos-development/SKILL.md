@@ -17,6 +17,10 @@ Use `swiftforge compatibility` from the project or call Forge MCP `check_platfor
 
 Test available screen sizes and reduced motion. Verify disconnected phone, stale data and reconnect behavior on devices when the flow depends on connectivity.
 
+## Field check
+
+Use the watchOS destination and inspect host, extension and wearable targets separately. Verify short interactions and background limits on the smallest supported watch configuration.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/watchos/)

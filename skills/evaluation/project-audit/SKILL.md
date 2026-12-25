@@ -17,6 +17,10 @@ Use `swiftforge audit` from the project or call Forge MCP `audit_project` for pr
 
 Deliver a prioritized list with paths, reproduction or evidence, confidence, and actionable next steps. Separate unsupported checks and avoid translating a finding count into a quality grade.
 
+## Field check
+
+Use a resolved audit for an explicit scheme and destination when deployment matters. Record partial inventory and note which conclusions came from source, target settings or execution.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/xcode)

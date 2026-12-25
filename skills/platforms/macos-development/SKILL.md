@@ -17,6 +17,10 @@ Use `swiftforge compatibility` from the project or call Forge MCP `check_platfor
 
 Verify multiwindow behavior, keyboard navigation, menu enablement and exported build behavior where sandbox policy matters.
 
+## Field check
+
+Resolve the macOS scheme and check window, menu and keyboard workflows. Verify signed entitlement assignment separately from a local unsigned test.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/macos/)

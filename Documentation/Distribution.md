@@ -12,7 +12,7 @@ Choose the correct architecture at [GitHub Releases](https://github.com/alvisevi
 
 ```bash
 grep 'macos-arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c
-tar -xzf swiftforge-v0.1.0-macos-arm64.tar.gz
+tar -xzf swiftforge-v0.2.0-macos-arm64.tar.gz
 ./swiftforge/bin/swiftforge --version
 ```
 

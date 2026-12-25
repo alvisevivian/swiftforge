@@ -17,6 +17,10 @@ Use `swiftforge context "delegate deinit Task observer"` from the project or cal
 
 Repeat the create/dismiss sequence, observe deallocation or retained paths, and verify that weak references cannot drop required work prematurely.
 
+## Field check
+
+Trace the owner, retained closure and release event. Confirm suspected cycles using an observed deallocation or Instruments graph instead of adding weak captures globally.
+
 ## Reference
 
 - [Official documentation](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/automaticreferencecounting/)

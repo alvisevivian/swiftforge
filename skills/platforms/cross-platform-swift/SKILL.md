@@ -16,6 +16,10 @@ Use `swiftforge compatibility` from the project or call Forge MCP `check_platfor
 
 Build and test each intended destination, including the lowest supported SDK availability in code. Keep compatibility concerns at seams and list any platform-specific behavior.
 
+## Field check
+
+Resolve the target graph and SDK, then inspect conditional imports and platform checks at the call site. Verify at least the oldest supported configuration and a representative runtime.
+
 ## Reference
 
 - [Official documentation](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/statements/#Conditional-Compilation-Block)

@@ -17,6 +17,10 @@ Use `swiftforge context "Font Text typography"` from the project or call Forge M
 
 Verify hierarchy in both appearances and at accessibility text sizes, including truncation, wrapping, mixed scripts, and changing numbers.
 
+## Field check
+
+Inspect fixed-size system fonts and custom font calls independently. Compare the role against semantic styles and verify scaling with a multiline localized title.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/design/human-interface-guidelines/typography)

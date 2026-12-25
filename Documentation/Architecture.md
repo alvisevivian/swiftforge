@@ -27,3 +27,11 @@ Manifest and Xcode discovery is static. Effective compilation conditions, entitl
 The initial catalog covers selected API availability and migration cases. SwiftSyntax is pinned at the Swift 6.1 generation. New syntax can require verification with the installed compiler. SourceKit-LSP hover depends on available build context. Semantic rule evaluation, deeper build-server integration and whole-program information are tracked on the roadmap.
 
 [SourceKit-LSP](https://github.com/swiftlang/sourcekit-lsp) · [SwiftSyntax](https://github.com/swiftlang/swift-syntax) · [Swift Argument Parser](https://github.com/apple/swift-argument-parser)
+
+## Resolved build and runtime evidence
+
+`BuildGraph` uses SwiftPM's JSON package description for target membership and dependencies. For Xcode it queries effective build settings with an explicit scheme and destination. Native project-file parsing adds explicit source phases and target edges where available. For compatibility rules the engine prefers owning-target floors, then falls back to static project declarations. Synchronized groups and implicit Xcode dependencies are not inferred from build settings output.
+
+The SourceKit-LSP client uses documented LSP hover, definition and references requests. It keeps only project-relative locations and can associate results with the SwiftPM graph. A previously built project can provide cross-module index information. The compiler remains authoritative for full API availability and type resolution.
+
+`Runtime` builds and tests trusted Xcode schemes at an explicit destination. It retains a structured summary from `xcresulttool` when available. Hardware or simulator behavior is evidence only when the corresponding tests actually execute.

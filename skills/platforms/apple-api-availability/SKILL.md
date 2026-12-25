@@ -17,6 +17,10 @@ Use `swiftforge compatibility` from the project or call Forge MCP `check_platfor
 
 Compile with the project's minimums for each destination and exercise old and new paths on available runtimes. Report which declarations and versions the compiler verified.
 
+## Field check
+
+Compare the exact symbol introduction with the target's effective deployment value. Review the active compile-time branch and any enclosing runtime guard before proposing a fallback.
+
 ## Reference
 
 - [Official documentation](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/controlflow/#Checking-API-Availability)

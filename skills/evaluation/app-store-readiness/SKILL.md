@@ -16,6 +16,10 @@ Use `swiftforge doctor` from the project or call Forge MCP `diagnose_build` for 
 
 Record effective build number, archive, signing and manual-review status. Compare current official review guidance and leave each unverified requirement open.
 
+## Field check
+
+Record the Release scheme, signed product entitlements and privacy manifest evidence separately. A successful unsigned simulator build cannot establish signing or distribution readiness.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/app-store/review/guidelines/)

@@ -16,6 +16,10 @@ Use `swiftforge compatibility` from the project or call Forge MCP `check_platfor
 
 Test unavailable model, cancellation, refusal or generation failure, and output validation. Confirm the behavior on an eligible configured device and avoid transferring user text unnecessarily.
 
+## Field check
+
+Verify feature availability against the selected SDK and the device capability at runtime. Provide a complete fallback and avoid using an OS minimum as proof that the model is available.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/foundationmodels)

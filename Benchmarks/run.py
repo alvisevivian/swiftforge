@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import platform
 import sys
+import tempfile
 import time
 import urllib.error
 
@@ -110,7 +111,7 @@ def trial(task, mode, configuration):
                        "resolved": None, "false_positives": None, "provider_error": failure})
     else:
         evaluation_start = time.monotonic()
-        record.update(evaluate(answer, task))
+        record.update(evaluate(answer, task, configuration.compiler_cache))
         record["evaluation_seconds"] = round(time.monotonic() - evaluation_start, 3)
     return record
 
@@ -147,11 +148,32 @@ def main():
     run.add_argument("--reasoning", help="Optional provider-specific reasoning effort applied equally to all modes.")
     comparison = subcommands.add_parser("compare")
     comparison.add_argument("files", nargs="+")
+    rescore = subcommands.add_parser("rescore")
+    rescore.add_argument("file", type=Path)
+    rescore.add_argument("--output", type=Path, required=True)
     config = parser.parse_args()
     if config.command == "discover":
         print(json.dumps(discover(config.endpoint or DEFAULTS), indent=2))
     elif config.command == "compare":
         compare(config.files)
+    elif config.command == "rescore":
+        original = json.loads(config.file.read_text())
+        catalog = tasks()
+        with tempfile.TemporaryDirectory(prefix="forgebench-modules-") as cache:
+            rows = []
+            for row in original["runs"]:
+                if "provider_error" in row:
+                    rows.append(row)
+                    continue
+                rescored = dict(row)
+                rescored.pop("evaluation_error", None)
+                started = time.monotonic()
+                rescored.update(evaluate(row["answer"], catalog[row["task"]], cache))
+                rescored["evaluation_seconds"] = round(time.monotonic() - started, 3)
+                rows.append(rescored)
+        rescored = {**original, "runs": rows, "rescored_from": config.file.name,
+                    "evaluation": {"compiler_timeout": 60, "module_cache": "per-run", "labels_and_patch_contract": "unchanged"}}
+        config.output.write_text(json.dumps(rescored, indent=2, ensure_ascii=False) + "\n")
     else:
         config.endpoint = loopback(config.endpoint)
         available = discover([config.endpoint])[0]
@@ -165,18 +187,22 @@ def main():
             parser.error("Unknown tasks: " + ", ".join(sorted(unknown)))
         selected = config.task or ["accessible-toolbar"]
         records = []
-        for iteration in range(config.repeat):
-            for task_id in selected:
-                offset = (iteration + selected.index(task_id)) % len(MODES)
-                for mode in MODES[offset:] + MODES[:offset]:
-                    result = trial(catalog[task_id], mode, config)
-                    records.append({"iteration": iteration + 1, **result})
-                    print(f"{task_id} / {mode} / {result['seconds']}s / "
-                          f"{'pass' if result['success'] else 'fail'}", file=sys.stderr)
+        with tempfile.TemporaryDirectory(prefix="forgebench-modules-") as cache:
+            config.compiler_cache = cache
+            for iteration in range(config.repeat):
+                for task_id in selected:
+                    offset = (iteration + selected.index(task_id)) % len(MODES)
+                    for mode in MODES[offset:] + MODES[:offset]:
+                        result = trial(catalog[task_id], mode, config)
+                        records.append({"iteration": iteration + 1, **result})
+                        print(f"{task_id} / {mode} / {result['seconds']}s / "
+                              f"{'pass' if result['success'] else 'fail'}", file=sys.stderr)
         output = {"schema": 1, "model": config.model, "provider": config.endpoint,
                   "host": {"system": platform.system(), "machine": platform.machine(), "release": platform.release()},
                   "settings": {"temperature": 0, "completion_limit": 768, "request_timeout_seconds": config.timeout,
-                               "repetitions": config.repeat, "tool_call_budget_per_trial": 6, "reasoning_effort": config.reasoning}, "runs": records}
+                               "repetitions": config.repeat, "tool_call_budget_per_trial": 6, "reasoning_effort": config.reasoning},
+                  "evaluation": {"compiler_timeout": 60, "module_cache": "per-run", "labels_and_patch_contract": "unchanged"},
+                  "runs": records}
         rendered = json.dumps(output, indent=2, ensure_ascii=False) + "\n"
         if config.output:
             config.output.write_text(rendered)

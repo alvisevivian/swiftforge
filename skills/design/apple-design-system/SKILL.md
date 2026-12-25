@@ -17,6 +17,10 @@ Use `swiftforge context "DesignSystem Theme ButtonStyle"` from the project or ca
 
 Exercise each variant in at least two real consumers and test disabled, focused, error, and alternate appearance states. Track which duplicated implementations are retired.
 
+## Field check
+
+Check which targets import the same component using inspect-targets. Verify that color and type tokens work in light, dark and increased-contrast modes before replacing the component.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/swiftui/view-styles)

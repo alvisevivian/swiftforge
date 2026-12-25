@@ -54,3 +54,17 @@ Tool discovery returns JSON Schemas and side-effect annotations. `apply_fixes` r
 The server processes requests serially. Requests are capped at 256 KiB and structured output at 1 MiB. Static passes have a 30-second scan limit checked between files, simulator probes have a 15-second limit, SourceKit-LSP queries have a 20-second deadline, and builds have a 120-second subprocess timeout. These are server limits. A client's lower timeout can expire first. MCP stdio writes protocol traffic to stdout.
 
 [Codex MCP configuration](https://developers.openai.com/codex/mcp) · [MCP tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) · [MCP transports](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
+
+## Compact evidence and trusted execution
+
+Audit-style tools return a compact report by default. The envelope retains `report.project`, `report.checks` and `report.findings`. Its schema version is 2. The project contains counts, platform floors and scope. Each finding contains its ID, category, confidence, severity, location and evidence. Use `path` to narrow the scope, `limit` to request up to 100 findings, and `offset` with `nextOffset` to page. `get_rule` retrieves a definition and reference by ID. Set `full: true` to request the original detailed Audit representation.
+
+| Tool | Purpose |
+| --- | --- |
+| `analyze_design` | Report SwiftUI typography, motion and layout evidence |
+| `get_rule` | Read a named rule definition |
+| `inspect_simulators` | List simulator IDs, runtime availability and state |
+| `inspect_targets` | Resolve a trusted package or Xcode scheme graph |
+| `test_project` | Run trusted Xcode tests on an explicitly selected destination |
+
+`inspect_symbol` accepts `definition`, `references` and `targets`. Definitions and references are bounded to workspace paths. Results depend on actual build context and installed SourceKit-LSP support. `inspect_targets` and `test_project` require `--allow-builds` and `confirm: true`. Test timeouts are bounded separately from static analysis.

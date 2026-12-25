@@ -17,6 +17,10 @@ Use `swiftforge compatibility` from the project or call Forge MCP `check_platfor
 
 Test with a narrow and wide window, external keyboard and pointing input. Verify the active selection and focus survive resize and scene restoration.
 
+## Field check
+
+Validate split view selection and resizing independently, with keyboard focus and compact-width fallbacks. Test iPad behavior on a representative iPad destination.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/ipados/)

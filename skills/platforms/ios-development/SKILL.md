@@ -17,6 +17,10 @@ Use `swiftforge compatibility` from the project or call Forge MCP `check_platfor
 
 Verify on a simulator for ordinary layout and an actual iPhone for hardware-dependent features, permissions, performance, and representative background transitions.
 
+## Field check
+
+Use the simulator's explicit destination ID when collecting runtime evidence. Verify relevant differences such as foreground permission prompts and Dynamic Type on the intended device class.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/ios/)

@@ -17,6 +17,10 @@ Use `swiftforge review` from the project or call Forge MCP `review_changes` for 
 
 Report file and line, a triggering case, user-visible consequence, and the smallest verification for each substantive finding. Run focused tests where possible.
 
+## Field check
+
+Group each finding by affected target and confirm changes against the merge base. For a build issue, distinguish compiler diagnostics from a heuristic in the report.
+
 ## Reference
 
 - [Official documentation](https://www.swift.org/documentation/api-design-guidelines/)

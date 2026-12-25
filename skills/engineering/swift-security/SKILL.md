@@ -17,6 +17,10 @@ Use `swiftforge security` from the project or call Forge MCP `audit_project` for
 
 Verify with configuration inspection and positive and negative integration tests. Report the affected data class and configuration without exposing credentials or generating exploit steps.
 
+## Field check
+
+Inspect explicit ATS exceptions and get-task-allow in source, then inspect the resolved distribution settings separately. Keep the report to keys and policy evidence, with credentials and endpoint values omitted.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/security)

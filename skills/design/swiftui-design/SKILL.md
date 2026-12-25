@@ -18,6 +18,10 @@ Use `swiftforge context "View state Button"` from the project or call Forge MCP 
 
 Confirm primary actions remain visible, loading preserves useful content where possible, and failures expose a retry path the user can reach.
 
+## Field check
+
+For a search result view, retain its existing stored properties and initializer. Add an empty branch inside body and retain List in the populated branch. Validate ContentUnavailableView overload labels against the deployment SDK.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/swiftui)

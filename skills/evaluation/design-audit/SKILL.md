@@ -17,6 +17,10 @@ Use `swiftforge accessibility` from the project or call Forge MCP `check_accessi
 
 Rank issues by task impact and frequency. Attach reproducible steps and the affected platform, device class, appearance and accessibility setting.
 
+## Field check
+
+Use the design panel to triage typography, fixed text containers and perpetual motion. Prioritize observed user harm rather than the number of style findings.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/design/human-interface-guidelines/)

@@ -17,6 +17,10 @@ Use `swiftforge performance` from the project or call Forge MCP `analyze_perform
 
 Capture device, workload, build, and at least the median or observations across several runs. Attribute gains to a trace and check for correctness or memory regressions.
 
+## Field check
+
+When a report flags work in body, record the dependency that retriggers rendering. Validate changes with a comparable workload and inspect stable list identity before memoizing.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/xcode/improving-your-app-s-performance)

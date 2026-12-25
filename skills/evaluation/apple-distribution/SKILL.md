@@ -17,6 +17,10 @@ Use `swiftforge doctor` from the project or call Forge MCP `diagnose_build` for 
 
 Test the exported artifact in an environment that resembles the audience's device. Record the archive, export method, verification commands, and any manual channel steps.
 
+## Field check
+
+Check that the uploaded binary and the installed binary have corresponding architecture and version metadata. Verify the SHA-256 from the exact distributed archive before validating a distribution channel.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases)

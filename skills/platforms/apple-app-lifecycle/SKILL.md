@@ -17,6 +17,10 @@ Use `swiftforge context "Scene scenePhase WindowGroup"` from the project or call
 
 Verify rapid activation changes, simultaneous scenes if supported, interrupted operations, cold restore, and pending work cancellation.
 
+## Field check
+
+Reproduce foreground, background and restoration transitions on the intended platform. Check that long-lived tasks stop at the owner lifecycle boundary.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/swiftui/app-organization)

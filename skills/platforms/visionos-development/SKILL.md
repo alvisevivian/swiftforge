@@ -17,6 +17,10 @@ Use `swiftforge compatibility` from the project or call Forge MCP `check_platfor
 
 Exercise transitions, interruption and visibility from alternate positions. Validate spatial comfort and the physical interaction on Apple Vision Pro when available.
 
+## Field check
+
+Confirm the scene type, resource ownership and expected transitions in the selected runtime. Validate permission and device-specific behavior on hardware when the simulator cannot represent it.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/visionos/)

@@ -17,6 +17,10 @@ Use `swiftforge context "navigation toolbar empty state"` from the project or ca
 
 Check a first launch, a primary workflow, and a destructive action using native input on every supported platform. Record perceived friction and the exact operation that caused it.
 
+## Field check
+
+Compare the primary workflow with the target platform's interaction model at a narrow window width. Record one interaction to test or change, with its input method and a measurable acceptance criterion.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/design/human-interface-guidelines/)

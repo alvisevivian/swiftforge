@@ -17,6 +17,10 @@ Use `swiftforge architecture` from the project or call Forge MCP `analyze_archit
 
 Document the evidence and measure the outcome with a focused baseline such as defect count, build time, or changed callers where data exists.
 
+## Field check
+
+For each proposed change, identify maintenance cost, impacted targets and rollback path. Separate safe deterministic edits from refactors that need behavioral verification.
+
 ## Reference
 
 - [Official documentation](https://www.swift.org/documentation/api-design-guidelines/)

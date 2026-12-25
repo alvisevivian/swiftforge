@@ -17,6 +17,10 @@ Use `swiftforge context "continuation cancellation timeout"` from the project or
 
 Demonstrate the corrected order or cancellation using a deterministic test. Verify timeout coverage and release of any outstanding continuation or observer on every exit path.
 
+## Field check
+
+At each suspension, record the owner, the latest request identity and the expected cancellation outcome. Use a controlled scheduler or gates to reproduce a stale completion without arbitrary sleeps.
+
 ## Reference
 
 - [Official documentation](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency/)

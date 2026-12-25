@@ -17,6 +17,10 @@ Use `swiftforge doctor` from the project or call Forge MCP `diagnose_build` for 
 
 Run the exact failing configuration once after the fix. Record whether signing, deployment, package resolution or compilation was exercised and capture the minimal diagnostic excerpt.
 
+## Field check
+
+Capture effective build settings for one scheme and destination. Compare deployment and module settings against target membership before editing an xcconfig or project file.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/xcode/build-settings-reference)

@@ -17,6 +17,10 @@ Use `swiftforge modernize` from the project or call Forge MCP `get_recommendatio
 
 Verify back navigation, direct entry into nested destinations, invalid IDs, and scene restoration. Check a compact-to-regular transition without losing the selection.
 
+## Field check
+
+When replacing a single-column NavigationView on a supported deployment, retain the destination and preserve the public view type. Build after replacing the container and verify push, back, deep links and restored state.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/swiftui/bringing-robust-navigation-structure-to-your-swiftui-app)

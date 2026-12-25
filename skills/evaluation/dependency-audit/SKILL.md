@@ -17,6 +17,10 @@ Use `swiftforge dependencies` from the project or call Forge MCP `inspect_depend
 
 Produce a versioned inventory with dependency reason, distribution constraints, and evidence for each finding. Test relevant targets after dependency changes.
 
+## Field check
+
+Compare external package products with their owning targets and resolved versions. Assess usage and update impact independently from dependency presence.
+
 ## Reference
 
 - [Official documentation](https://docs.swift.org/swiftpm/documentation/packagemanagerdocs/)

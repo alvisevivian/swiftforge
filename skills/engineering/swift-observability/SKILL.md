@@ -17,6 +17,10 @@ Use `swiftforge context "Logger OSSignposter OSLog"` from the project or call Fo
 
 Capture a controlled run, correlate begin and end events, and verify that production log settings avoid disclosing user values or producing unbounded output.
 
+## Field check
+
+Inspect explicit public interpolation and datastore identifiers. Demonstrate the failure path with sanitized fields, then verify the logging configuration on the relevant build.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/os/logging)

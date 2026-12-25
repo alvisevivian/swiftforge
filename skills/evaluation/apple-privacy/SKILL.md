@@ -16,6 +16,10 @@ Use `swiftforge privacy` from the project or call Forge MCP `inspect_privacy` fo
 
 Verify purpose strings and opt-in transitions on-device. Record documentation source and date for each declaration, keeping runtime evidence separate from plist syntax checks.
 
+## Field check
+
+Compare declared accessed API categories, reason entries and tracking declarations against the observed data path. Keep source findings separate from legal or App Store compliance conclusions.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files)

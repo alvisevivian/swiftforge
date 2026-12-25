@@ -14,7 +14,7 @@ SwiftForge gives developers and agents a shared view of a Swift project. Inspect
 
 ## Quick start
 
-Build from source with Swift 6.1 or later. On macOS, use Xcode's Swift toolchain. The first release also provides macOS archives for Apple Silicon and Intel.
+Build from source with Swift 6.1 or later. On macOS, use Xcode's Swift toolchain. Releases provide macOS archives for Apple Silicon and Intel.
 
 ```bash
 git clone https://github.com/alvisevivian/swiftforge.git
@@ -50,12 +50,14 @@ See [installation and distribution](Documentation/Distribution.md) for the versi
 | Inspect changed files against a Git baseline | `swiftforge review --baseline origin/main` |
 | Find context for an agent within a budget | `swiftforge context "TrailList bookmark action" --budget 700` |
 | Preview a scoped edit | `swiftforge fix --dry-run --path Sources/TrailLog/Models/Trail.swift` |
-| Inspect a symbol in a trusted project | `swiftforge inspect-symbol Sources/Example.swift --line 4 --column 12` |
+| Resolve a trusted project’s target graph | `swiftforge inspect-targets --json` |
+| Resolve a symbol in a trusted project | `swiftforge inspect-symbol Sources/Example.swift --line 4 --column 12 --definition` |
+| Run a scheme on a selected runtime | `swiftforge test-project --scheme Example --destination 'platform=macOS'` |
 | Build a trusted package and capture diagnostics | `swiftforge doctor --build --json` |
 | Compare audit snapshots | `swiftforge report --compare baseline.json --json` |
 | Discover already-installed local models | `swiftforge benchmark discover` |
 
-The dashboard has six panels for findings, files, dependencies, diffs, benchmarks and skills. Use the arrow keys to navigate, `/` to search, `s` to cycle severity thresholds, and `r` to refresh. Use `--no-color`, `--reduced-motion`, or `--snapshot` for alternative terminal modes. [View a real diff capture](Assets/Screenshots/diff.png).
+The dashboard has six panels for findings, files, dependencies, diffs, benchmarks and skills. Use the arrow keys or keys `1`–`6` to navigate, `/` to search, `s` to cycle severity thresholds, and `r` to refresh. Use `--no-color`, `--reduced-motion`, or `--snapshot` for alternative terminal modes. [View a real diff capture](Assets/Screenshots/diff.png).
 
 ## Platform coverage
 
@@ -64,7 +66,7 @@ The dashboard has six panels for findings, files, dependencies, diffs, benchmark
 | iOS, iPadOS, macOS, watchOS, tvOS, visionOS and Mac Catalyst | Declared package platforms, Xcode SDK settings, deployment values and device-family signals |
 | SwiftPM, framework and library projects | Manifest products, declared and resolved dependencies, imports and source symbols |
 | Multiplatform Apple projects | Across-project signals for SDK-specific imports and selected APIs |
-| Trusted builds and simulators | Compiler diagnostics from an explicit package or Xcode build, and the devices reported by `simctl` |
+| Trusted builds and simulators | Compiler diagnostics, effective Xcode settings, structured scheme test results, and simulator runtime inventory |
 
 Static coverage requires neither a simulator nor Xcode. Compiler checks, signing and runtime evaluation depend on the toolchain and destinations available to the project. Analysis findings distinguish certain observations, potential problems and recommendations. See the [rules and evidence model](Rules/README.md) for exact coverage.
 
@@ -106,7 +108,7 @@ flowchart LR
     Bench --> Models["Local model endpoint"]
 ```
 
-ForgeCore inventories sources and settings, evaluates configurable rules, ranks context, computes safe edits and exposes structured reporting. See the [architecture and limits](Documentation/Architecture.md).
+ForgeCore inventories sources and settings, evaluates configurable rules, ranks context, computes safe edits and exposes structured reporting. The opt-in persistent index reuses source facts between runs. SourceKit-LSP can resolve workspace definitions and indexed references for trusted projects. See the [architecture and limits](Documentation/Architecture.md).
 
 ## ForgeBench
 

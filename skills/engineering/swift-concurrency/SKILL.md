@@ -18,6 +18,10 @@ Use `swiftforge context "actor Task Sendable"` from the project or call Forge MC
 
 Compile under the target's actual concurrency settings. Test cancellation, duplicate requests, and failure paths without adding unchecked Sendable escape hatches to suppress diagnostics.
 
+## Field check
+
+Check whether Task.detached is necessary by mapping actor isolation and cancellation through the call site. After an await, revalidate any state used to decide whether to publish a result.
+
 ## Reference
 
 - [Official documentation](https://www.swift.org/migration/documentation/swift-6-concurrency-migration-guide/)

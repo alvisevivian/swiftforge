@@ -17,6 +17,10 @@ Use `swiftforge dependencies` from the project or call Forge MCP `inspect_depend
 
 Check a supported host with swift package describe and swift build or swift test. Explain which products were built and confirm the result with a fixture consumer when changing product visibility.
 
+## Field check
+
+Use inspect-targets to distinguish dependencies on local targets from dependencies on external products. Confirm the graph from the resolved manifest and use the owning test target for verification.
+
 ## Reference
 
 - [Official documentation](https://docs.swift.org/swiftpm/documentation/packagemanagerdocs/)

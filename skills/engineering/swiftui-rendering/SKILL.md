@@ -17,6 +17,10 @@ Use `swiftforge performance` from the project or call Forge MCP `analyze_perform
 
 Repeat the original scroll or update interaction, check stable state ownership, and compare measured update counts or duration. Preserve logical list identity and accessibility semantics.
 
+## Field check
+
+Treat a fresh UUID used as a view ID as a candidate for identity churn. Confirm stable data IDs and measure the same update pattern before and after the change.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/xcode/understanding-and-improving-swiftui-performance)

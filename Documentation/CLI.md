@@ -88,3 +88,24 @@ swiftforge inspect-symbol --project Examples/TrailLog \
 This optional command sends a hover request to the active toolchain’s SourceKit-LSP process. It accepts a workspace-relative Swift file and one-based line and UTF-16 column. Use it with trusted projects because the language server can inspect build configuration and invoke project tooling. Build the appropriate destination if the server needs generated or imported modules. A successful response can contain no hover information at the selected coordinate.
 
 [SourceKit-LSP](https://github.com/swiftlang/sourcekit-lsp)
+
+## Targets, availability and runtime
+
+```bash
+swiftforge inspect-targets --project Examples/TrailLog --json
+swiftforge audit --project Examples/TrailLog --resolved
+swiftforge inspect-symbol --project Examples/TrailLog Sources/TrailLog/Models/Trail.swift \
+  --line 11 --column 34 --definition --references --targets
+swiftforge simulators --include-unavailable
+swiftforge test-project --project Examples/TrailLog --scheme TrailLog --destination 'platform=macOS'
+```
+
+`inspect-targets` evaluates a trusted SwiftPM manifest and reports target membership, dependencies on targets and products, and platform floors. To inspect an Xcode project, supply `--scheme`, `--destination`, and `--container` when needed. The Xcode provider combines effective build settings with explicit project-file target relationships. SwiftPM target ownership is available on symbol inspection with `--targets`.
+
+`audit --resolved` narrows compatibility checks to the detected source-owning targets where membership is known. Pass the same build selection options when resolving Xcode settings. `design` filters SwiftUI layout, typography and motion findings.
+
+`test-project` runs Xcode tests on the explicit destination. To select a simulator, copy an available device ID from `swiftforge simulators` and pass `--destination 'id=SIMULATOR_UUID'`. The runner captures a temporary result bundle and reads its test summary when Xcode produces one. It supports `--only`, `--configuration`, and a 15–600 second `--timeout`. Treat builds and tests as execution of trusted project code.
+
+## Persistent index
+
+Add `"persistentIndex": true` to `.swiftforge.json` to share parsed source facts between runs. SwiftForge saves a versioned cache at `.swiftforge/index.json` and validates file identity, size and timestamps before reuse. The cache stores rule evidence and symbol facts. Delete it to force a cold scan. A read-only repo or cache write failure falls back to in-process reuse.

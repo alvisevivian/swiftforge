@@ -17,6 +17,10 @@ Use `swiftforge context "URLSession URLRequest HTTPURLResponse"` from the projec
 
 Test success, non-2xx, malformed payload, timeout, cancellation, and retry exhaustion. Confirm the network error surfaces at the correct UI boundary.
 
+## Field check
+
+Review transport configuration and URL construction before changing retries. Keep endpoint values out of the report and distinguish development loopback use from remote cleartext connections.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/foundation/urlsession)

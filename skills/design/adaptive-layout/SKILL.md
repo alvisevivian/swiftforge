@@ -17,6 +17,10 @@ Use `swiftforge context "Layout ViewThatFits NavigationSplitView"` from the proj
 
 Use long translations, large text, narrow window sizes, landscape, and split view. Avoid clipped controls, missing actions, and repeated state resets when switching layouts.
 
+## Field check
+
+Check whether a fixed height constrains a Text view before changing spacing. Use a long localized fixture and an accessibility text size to distinguish a real truncation from an intentional compact row.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/swiftui/layout-fundamentals)

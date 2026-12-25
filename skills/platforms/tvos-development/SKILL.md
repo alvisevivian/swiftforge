@@ -16,6 +16,10 @@ Use `swiftforge compatibility` from the project or call Forge MCP `check_platfor
 
 Exercise all four directional inputs, selection and back through nested flows. Record reproducible focus traps and verify behavior with a Siri Remote when available.
 
+## Field check
+
+Use the actual focus engine in the tvOS runtime. Verify focus restoration after navigation and ensure the primary action can be reached with directional input.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/tvos/)

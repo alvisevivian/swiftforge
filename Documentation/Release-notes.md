@@ -1,8 +1,8 @@
-SwiftForge 0.1.0 introduces a shared local Swift analysis engine, a six-panel terminal dashboard, an MCP stdio server, 42 Agent Skills and ForgeBench.
+SwiftForge 0.2.0 expands the shared Swift analysis engine with design, privacy, localization and availability evidence. It adds target-aware SwiftPM and Xcode inspection, SourceKit-LSP navigation, explicit runtime tests and additional safe fixes.
 
-- Start with the TrailLog example and inspect real findings, file structure and safe edit previews.
-- Export JSON, Markdown or SARIF and track findings between snapshots.
-- Connect a root-scoped MCP server to Codex, with writes and builds disabled by default.
-- Run the included benchmarks against an already-installed local model.
+- Inspect effective deployment targets, SwiftPM dependency edges and source ownership before editing across modules.
+- Use the persistent index to reuse parsed facts between CLI runs and a compact MCP response to page through relevant evidence.
+- Navigate the updated dashboard and install the 42 revised Forge Skills.
+- Review matched local benchmark results and historical compiler reevaluation in [ForgeBench](https://github.com/alvisevivian/swiftforge/tree/v0.2.0/Benchmarks).
 
-See the README for source builds and archive layout. The macOS archives include the executable, skill collection and benchmark fixtures. The attached Homebrew formula selects the appropriate architecture and verifies the download digest.
+The macOS archives bundle the CLI, MCP server, skills and benchmark fixtures. Follow the [Homebrew installation guide](https://github.com/alvisevivian/swiftforge/blob/main/Documentation/Distribution.md#homebrew) for the tap backed by this repository.

@@ -17,6 +17,10 @@ Use `swiftforge context "public package library"` from the project or call Forge
 
 Build the documentation with the project's DocC workflow. Test the main example as a real caller and check unresolved symbol references and availability statements.
 
+## Field check
+
+Use symbol definitions to verify that a DocC snippet calls the intended overload. Keep example declarations compile-checkable in the target that owns the documented API.
+
 ## Reference
 
 - [Official documentation](https://www.swift.org/documentation/docc/)

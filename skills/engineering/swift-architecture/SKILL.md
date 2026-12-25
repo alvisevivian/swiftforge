@@ -17,6 +17,10 @@ Use `swiftforge architecture` from the project or call Forge MCP `analyze_archit
 
 Verify target dependencies and representative integration tests. Record which API or side effect moved and why the resulting ownership is clearer.
 
+## Field check
+
+Use inspect-targets to distinguish a logical directory from an actual module. For an import policy change, identify the target dependency edge, the composition root and one scoped test of the boundary.
+
 ## Reference
 
 - [Official documentation](https://www.swift.org/documentation/api-design-guidelines/)

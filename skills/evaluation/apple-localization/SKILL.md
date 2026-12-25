@@ -17,6 +17,10 @@ Use `swiftforge localization` from the project or call Forge MCP `audit_project`
 
 Walk critical flows with at least one long-string locale and one right-to-left locale when supported. Verify numeric/date formatting and preserved placeholders.
 
+## Field check
+
+Compare format argument types as well as indices across source and translation. Test long and pluralized values in the target locale and verify the source localization actually used by the target.
+
 ## Reference
 
 - [Official documentation](https://developer.apple.com/documentation/xcode/localizing-and-varying-text-with-a-string-catalog)
