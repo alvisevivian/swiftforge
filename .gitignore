@@ -1,0 +1,7 @@
+.build/
+.swiftpm/
+.swiftforge/
+.DS_Store
+__pycache__/
+*.xcresult/
+dist/
