@@ -127,3 +127,24 @@ private func withFixture(_ files: [String: String], body: (URL, Workspace) throw
         #expect(report.project.sdks == ["iphoneos", "iphonesimulator"])
     }
 }
+
+@Test func skillUpdatePreservesLocalAdditionsAndDeclinesEditedSkill() throws {
+    let source = "---\nname: example\ndescription: A focused example.\n---\n\nFirst version.\n"
+    try withFixture(["skills/engineering/example/SKILL.md": source, "skills/design/.keep": "",
+                     "skills/evaluation/.keep": "", "skills/platforms/.keep": ""]) { root, _ in
+        let catalog = try SkillCatalog(root: root.appendingPathComponent("skills").path)
+        let destination = root.appendingPathComponent("install")
+        #expect(try catalog.install("example", destination: destination) == ["example"])
+        let extra = destination.appendingPathComponent("example/local-notes.md")
+        try "Keep this note.".write(to: extra, atomically: true, encoding: .utf8)
+        let newer = source.replacingOccurrences(of: "First version.", with: "Second version.")
+        try newer.write(to: root.appendingPathComponent("skills/engineering/example/SKILL.md"),
+                        atomically: true, encoding: .utf8)
+        #expect(try catalog.install("example", destination: destination, update: true) == ["example"])
+        #expect(try String(contentsOf: extra, encoding: .utf8) == "Keep this note.")
+        let installed = destination.appendingPathComponent("example/SKILL.md")
+        #expect(try String(contentsOf: installed, encoding: .utf8) == newer)
+        try "A local edit.".write(to: installed, atomically: true, encoding: .utf8)
+        #expect(throws: ForgeError.self) { try catalog.install("example", destination: destination, update: true) }
+    }
+}

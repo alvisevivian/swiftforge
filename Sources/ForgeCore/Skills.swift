@@ -77,37 +77,56 @@ public struct SkillCatalog {
             let source = directory(skill)
             let target = base.appendingPathComponent(skill.name)
             let exists = fm.fileExists(atPath: target.path)
-            if exists {
-                let marker = target.appendingPathComponent(".swiftforge-managed")
-                let installed = target.appendingPathComponent("SKILL.md")
-                guard update, target.resolvingSymlinksInPath().path == target.path,
-                      marker.resolvingSymlinksInPath().path == marker.path,
-                      installed.resolvingSymlinksInPath().path == installed.path,
-                      let checksum = try? String(contentsOf: marker, encoding: .utf8),
-                      let existing = try? String(contentsOf: installed, encoding: .utf8),
-                      checksum == existing else {
-                    throw ForgeError.message("Skill already exists or was edited: \(target.path)")
-                }
-            }
             let content = try read(source.appendingPathComponent("SKILL.md"))
+            if exists {
+                try updateSkill(at: target, content: content, enabled: update)
+                continue
+            }
             let staging = base.appendingPathComponent(".swiftforge-" + UUID().uuidString)
             try fm.createDirectory(at: staging, withIntermediateDirectories: false)
             defer { try? fm.removeItem(at: staging) }
             try content.write(to: staging.appendingPathComponent("SKILL.md"), atomically: true, encoding: .utf8)
             try content.write(to: staging.appendingPathComponent(".swiftforge-managed"), atomically: true, encoding: .utf8)
-            if exists {
-                _ = try fm.replaceItemAt(target, withItemAt: staging)
-            } else {
-                try fm.moveItem(at: staging, to: target)
-            }
+            try fm.moveItem(at: staging, to: target)
         }
         return selected.map(\.name)
     }
 
-    private func read(_ url: URL) throws -> String {
+    private func updateSkill(at target: URL, content: String, enabled: Bool) throws {
+        let marker = target.appendingPathComponent(".swiftforge-managed")
+        let installed = target.appendingPathComponent("SKILL.md")
+        guard enabled, target.resolvingSymlinksInPath().path == target.path,
+              let managed = try? read(marker, maxBytes: 256_000), let existing = try? read(installed) else {
+            throw ForgeError.message("Skill already exists or was edited: \(target.path)")
+        }
+        let pendingPrefix = "# SwiftForge update journal\n"
+        let snapshots: [String]
+        if managed.hasPrefix(pendingPrefix) {
+            let bytes = Data(managed.dropFirst(pendingPrefix.count).utf8)
+            snapshots = (try? JSONDecoder().decode([String].self, from: bytes)) ?? []
+        } else {
+            snapshots = [managed]
+        }
+        guard snapshots.contains(existing) else {
+            throw ForgeError.message("Skill already exists or was edited: \(target.path)")
+        }
+        if existing == content {
+            if managed.hasPrefix(pendingPrefix) {
+                try content.write(to: marker, atomically: true, encoding: .utf8)
+            }
+            return
+        }
+        let journal = try pendingPrefix + forgeJSON([existing, content])
+        guard journal.utf8.count <= 256_000 else { throw ForgeError.message("Skill update journal exceeds the size limit.") }
+        try journal.write(to: marker, atomically: true, encoding: .utf8)
+        try content.write(to: installed, atomically: true, encoding: .utf8)
+        try content.write(to: marker, atomically: true, encoding: .utf8)
+    }
+
+    private func read(_ url: URL, maxBytes: Int = 64_000) throws -> String {
         let attributes = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
         guard url.resolvingSymlinksInPath().path == url.path, attributes.isRegularFile == true,
-              (attributes.fileSize ?? Int.max) <= 64_000 else { throw ForgeError.message("Invalid skill file.") }
+              (attributes.fileSize ?? Int.max) <= maxBytes else { throw ForgeError.message("Invalid skill file.") }
         return try String(contentsOf: url, encoding: .utf8)
     }
 
