@@ -128,7 +128,7 @@ Xcode tests run on the destination you select. When Xcode produces a result bund
 | Multiplatform Apple projects | Across-project signals for SDK-specific imports and selected APIs |
 | Trusted builds and simulators | Compiler diagnostics, effective Xcode settings, structured scheme test results, and simulator runtime inventory |
 
-Static coverage requires neither a simulator nor Xcode. Compiler checks, signing and runtime evaluation depend on the toolchain and destinations available to the project. Analysis findings distinguish certain observations, potential problems and recommendations. See the [rules and evidence model](Rules/README.md) for exact coverage.
+Static analysis runs directly from the CLI. Findings carry an evidence level to help you prioritize review. See the [rule catalog](Rules/README.md).
 
 ### What each result establishes
 
@@ -138,8 +138,6 @@ Static coverage requires neither a simulator nor Xcode. Compiler checks, signing
 | Resolved target evidence | SwiftPM source ownership and target dependencies, effective Xcode SDK and deployment settings | SwiftPM or Xcode, depending on the project |
 | Symbol navigation | Hover, definitions and indexed references for a source coordinate | SourceKit-LSP with usable build context |
 | Runtime evidence | Executed tests, recorded outcomes and simulator availability | Xcode and the selected local destination |
-
-Static rules cover selected API families and patterns. Compiler diagnostics, assistive interaction, signing and hardware behavior each need evidence from the intended build or device.
 
 ## Forge Skills
 
@@ -162,7 +160,7 @@ Add a workspace-bound MCP server to Codex.
 codex mcp add swiftforge -- /absolute/path/to/swiftforge mcp start --project /absolute/path/to/project
 ```
 
-Other stdio clients can use the same executable and argument array. Analysis uses the local workspace. The server starts with builds and mutations disabled. The [MCP guide](Documentation/MCP.md) covers configuration, tool schemas, timeouts and permission switches.
+Other stdio clients can use the same executable and argument array. Analysis uses the local workspace. Explicit server flags authorize builds and source edits. The [MCP guide](Documentation/MCP.md) covers configuration, tool schemas, timeouts and permission switches.
 
 ### Agent workflow
 
@@ -187,31 +185,21 @@ flowchart LR
     Bench --> Models["Local model endpoint"]
 ```
 
-ForgeCore inventories sources and settings, evaluates configurable rules, ranks context, computes safe edits and exposes structured reporting. The opt-in persistent index reuses source facts between runs. SourceKit-LSP can resolve workspace definitions and indexed references for trusted projects. See the [architecture and limits](Documentation/Architecture.md).
+ForgeCore inventories sources and settings, evaluates configurable rules, ranks context, computes safe edits and exposes structured reporting. The opt-in persistent index reuses source facts between runs. SourceKit-LSP can resolve workspace definitions and indexed references for trusted projects. See the [architecture guide](Documentation/Architecture.md).
 
 ## ForgeBench
 
 ForgeBench runs equivalent tasks in four modes: a baseline, Skills, MCP and the full combination. It records exact-label accuracy, false positives, patch criteria, compiler type-checks where applicable, actual tool calls, available token counts and elapsed time. The runner accepts loopback inference endpoints and bundled fixtures.
 
-The v0.2.0 suite ran 32 trials with Qwen 3.5 9B on the same fixtures, prompts and scoring rubrics used for v0.1.0. Historical answers were rescored with the updated compiler harness.
-
-| Configuration | v0.1.0 rescored | v0.2.0 |
-| --- | ---: | ---: |
-| Baseline | 5/8 | 5/8 |
-| Skills | 5/8 | 5/8 |
-| MCP | 5/8 | 7/8 |
-| Skills + MCP | 5/8 | 7/8 |
-
-On an equivalent TrailLog audit, the serialized MCP result fell from 10,176 to 5,988 bytes with the same five findings. Across the model suite, tool-enabled runs made more calls and used more aggregate prompt tokens. The replay measures one model on eight fixtures. [Methodology](Benchmarks/README.md) · [Raw replay](Benchmarks/Results/v0.2.0-suite.json) · [Transport samples](Benchmarks/Results/v0.2.0-transport.json)
+The published local suite records 32 trials across eight Swift tasks using Qwen 3.5 9B. The result file includes fixture IDs, model responses, scoring, compiler diagnostics and tool usage. [Local benchmark results](Benchmarks/Results/v0.2.0-suite.json)
 
 ## Documentation
 
 - [CLI, configuration and CI](Documentation/CLI.md)
 - [MCP client configuration and tools](Documentation/MCP.md)
 - [Forge Skills catalog](Documentation/Skills.md)
-- [Architecture, rule coverage and limitations](Documentation/Architecture.md)
+- [Architecture and analysis rules](Documentation/Architecture.md)
 - [Installation and release packaging](Documentation/Distribution.md)
-- [Roadmap](Documentation/Roadmap.md) and [development progress](Documentation/Progress.md)
 
 ## Contributing
 
