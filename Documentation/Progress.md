@@ -29,3 +29,5 @@ Release verification: GitHub Actions passed on macOS and Linux. The v0.1.0 workf
 - Preserved the original ForgeBench fixtures and rubrics. Rescored the previous answers using the compiler cache and diagnostics to separate cold compiler failures from patch failures.
 - Completed the matched 32-trial Qwen replay. MCP and full mode both passed 7/8 tasks compared with 5/8 after historical answers were rescored.
 - Recorded the separate compact-response measurement using the TrailLog audit.
+- Published v0.2.0 and verified hosted macOS and Linux CI, both archive checksums, and smoke checks of the published Apple Silicon and Intel executables.
+- Expanded the English README with an evidence matrix, a TrailLog walkthrough, agent usage and the measured benchmark comparison.

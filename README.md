@@ -8,9 +8,25 @@
   Local analysis, terminal tools, and Agent Skills for Swift and Apple development.
 </p>
 
-SwiftForge gives developers and agents a shared view of a Swift project. Inspect deployment targets and dependencies before proposing a change, trace a finding back to a file and evidence level, or preview a safe edit from the terminal. The same engine serves the CLI and MCP.
+<p align="center">
+  <a href="https://github.com/alvisevivian/swiftforge/releases/tag/v0.2.0"><img alt="Latest release" src="https://img.shields.io/github/v/release/alvisevivian/swiftforge?color=cf633e"></a>
+  <a href="https://github.com/alvisevivian/swiftforge/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/alvisevivian/swiftforge/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/github/license/alvisevivian/swiftforge"></a>
+</p>
 
-![SwiftForge dashboard running against the TrailLog fixture](Assets/Screenshots/dashboard.png)
+<p align="center">
+  <a href="#quick-start">Install</a> ·
+  <a href="#walkthrough-with-traillog">Walkthrough</a> ·
+  <a href="#forge-mcp">MCP</a> ·
+  <a href="#forgebench">Benchmarks</a> ·
+  <a href="#documentation">Documentation</a>
+</p>
+
+SwiftForge gives developers and agents a shared view of a Swift project. Inspect deployment targets and dependencies before proposing a change, trace a finding back to a file and evidence level, or preview a safe edit from the terminal. The same analysis engine drives the dashboard, CLI and MCP server.
+
+![SwiftForge dashboard showing accessibility, localization, migration and quality findings in TrailLog](Assets/Screenshots/dashboard.png)
+
+*The Findings panel on the bundled TrailLog project. The right pane shows the selected rule’s location, confidence and supporting evidence.*
 
 ## Quick start
 
@@ -59,6 +75,50 @@ See [installation and distribution](Documentation/Distribution.md) for the versi
 
 The dashboard has six panels for findings, files, dependencies, diffs, benchmarks and skills. Use the arrow keys or keys `1`–`6` to navigate, `/` to search, `s` to cycle severity thresholds, and `r` to refresh. Use `--no-color`, `--reduced-motion`, or `--snapshot` for alternative terminal modes. [View a real diff capture](Assets/Screenshots/diff.png).
 
+## Walkthrough with TrailLog
+
+TrailLog is a small SwiftUI package with a separate domain module and a test target. It gives you a real example of how source findings, target ownership and runtime results fit together.
+
+### Audit and scope an edit
+
+```bash
+swiftforge audit --project Examples/TrailLog --format markdown
+swiftforge accessibility --project Examples/TrailLog
+swiftforge fix --project Examples/TrailLog --dry-run \
+  --path Sources/TrailLog/Models/Trail.swift
+```
+
+The audit flags an image-only bookmark button for accessibility review. The fix preview shows a different class of evidence, a deterministic removal of a redundant import semicolon. Applying the edit requires an explicit path.
+
+<details>
+<summary>View the Diffs panel</summary>
+
+![Terminal Diffs panel showing the standalone import edit in TrailLog](Assets/Screenshots/diff.png)
+
+</details>
+
+### Trace a symbol across modules
+
+```bash
+xcrun swift build --package-path Examples/TrailLog
+swiftforge inspect-targets --project Examples/TrailLog
+swiftforge inspect-symbol --project Examples/TrailLog \
+  Sources/TrailLog/Models/Trail.swift \
+  --line 11 --column 34 --definition --targets
+```
+
+The target graph identifies the dependency from `TrailLog` to `TrailDomain`. With the package built, the symbol lookup can resolve `TrailDistance` to its definition in the owning module.
+
+### Collect runtime evidence
+
+```bash
+swiftforge simulators --include-unavailable
+swiftforge test-project --project Examples/TrailLog \
+  --scheme TrailLog --destination 'platform=macOS' --json
+```
+
+Xcode tests run on the destination you select. When Xcode produces a result bundle, SwiftForge extracts the test summary. Use this path to record a real result separately from the static audit.
+
 ## Platform coverage
 
 | Scope | Evidence SwiftForge can inventory |
@@ -69,6 +129,17 @@ The dashboard has six panels for findings, files, dependencies, diffs, benchmark
 | Trusted builds and simulators | Compiler diagnostics, effective Xcode settings, structured scheme test results, and simulator runtime inventory |
 
 Static coverage requires neither a simulator nor Xcode. Compiler checks, signing and runtime evaluation depend on the toolchain and destinations available to the project. Analysis findings distinguish certain observations, potential problems and recommendations. See the [rules and evidence model](Rules/README.md) for exact coverage.
+
+### What each result establishes
+
+| Evidence | Examples | Required tooling |
+| --- | --- | --- |
+| Source and project evidence | SwiftUI modifier patterns, explicit transport settings, privacy declarations, translation placeholders, fix previews | SwiftForge |
+| Resolved target evidence | SwiftPM source ownership and target dependencies, effective Xcode SDK and deployment settings | SwiftPM or Xcode, depending on the project |
+| Symbol navigation | Hover, definitions and indexed references for a source coordinate | SourceKit-LSP with usable build context |
+| Runtime evidence | Executed tests, recorded outcomes and simulator availability | Xcode and the selected local destination |
+
+Static rules cover selected API families and patterns. Compiler diagnostics, assistive interaction, signing and hardware behavior each need evidence from the intended build or device.
 
 ## Forge Skills
 
@@ -93,6 +164,14 @@ codex mcp add swiftforge -- /absolute/path/to/swiftforge mcp start --project /ab
 
 Other stdio clients can use the same executable and argument array. Analysis uses the local workspace. The server starts with builds and mutations disabled. The [MCP guide](Documentation/MCP.md) covers configuration, tool schemas, timeouts and permission switches.
 
+### Agent workflow
+
+1. Request `get_project_context` with a task query and an estimated token budget.
+2. Run a focused audit and pass a relative `path` when you know where the change belongs.
+3. Use `get_rule` for rationale and `preview_fixes` to inspect a proposed source edit.
+
+Audit tools page compact findings by default. Detailed reports are available with `full: true`. Source edits and build operations require their corresponding server flags and explicit confirmation. [MCP configuration and response schemas](Documentation/MCP.md)
+
 ## Architecture
 
 ```mermaid
@@ -114,7 +193,16 @@ ForgeCore inventories sources and settings, evaluates configurable rules, ranks 
 
 ForgeBench runs equivalent tasks in four modes: a baseline, Skills, MCP and the full combination. It records exact-label accuracy, false positives, patch criteria, compiler type-checks where applicable, actual tool calls, available token counts and elapsed time. The runner accepts loopback inference endpoints and bundled fixtures.
 
-In the [v0.2.0 local suite](Benchmarks/Results/v0.2.0-suite.json), the MCP and full configurations passed seven of eight tasks each, up from five in the [rescored v0.1.0 answers](Benchmarks/Results/v0.1.0-rescored.json). Both runs used Qwen 3.5 9B and the same task prompts and scoring rubrics. Tool-enabled runs used more aggregate prompt tokens. [Methodology and measured results](Benchmarks/README.md)
+The v0.2.0 suite ran 32 trials with Qwen 3.5 9B on the same fixtures, prompts and scoring rubrics used for v0.1.0. Historical answers were rescored with the updated compiler harness.
+
+| Configuration | v0.1.0 rescored | v0.2.0 |
+| --- | ---: | ---: |
+| Baseline | 5/8 | 5/8 |
+| Skills | 5/8 | 5/8 |
+| MCP | 5/8 | 7/8 |
+| Skills + MCP | 5/8 | 7/8 |
+
+On an equivalent TrailLog audit, the serialized MCP result fell from 10,176 to 5,988 bytes with the same five findings. Across the model suite, tool-enabled runs made more calls and used more aggregate prompt tokens. The replay measures one model on eight fixtures. [Methodology](Benchmarks/README.md) · [Raw replay](Benchmarks/Results/v0.2.0-suite.json) · [Transport samples](Benchmarks/Results/v0.2.0-transport.json)
 
 ## Documentation
 

@@ -1,7 +1,7 @@
 class Swiftforge < Formula
   desc "Local Swift and Apple project analysis, Agent Skills, and an MCP server"
   homepage "https://github.com/alvisevivian/swiftforge"
-  version "0.1.0"
+  version "0.2.0"
   license "MIT"
   depends_on :macos
 
@@ -10,12 +10,12 @@ class Swiftforge < Formula
   end
 
   on_arm do
-    url "https://github.com/alvisevivian/swiftforge/releases/download/v0.1.0/swiftforge-v0.1.0-macos-arm64.tar.gz"
-    sha256 "c66410817bb2f57468d9811a0997d85a8d0dd8b128d870d0ced9d43d8bd1ed2f"
+    url "https://github.com/alvisevivian/swiftforge/releases/download/v0.2.0/swiftforge-v0.2.0-macos-arm64.tar.gz"
+    sha256 "2679415dab3437992b51fc42fed110d1c009f509038c77874e425789b8cc5548"
   end
   on_intel do
-    url "https://github.com/alvisevivian/swiftforge/releases/download/v0.1.0/swiftforge-v0.1.0-macos-x86_64.tar.gz"
-    sha256 "efbcebb42eee29c30364c7042d210d603761053a53e7790bea21de5a8c61d2ac"
+    url "https://github.com/alvisevivian/swiftforge/releases/download/v0.2.0/swiftforge-v0.2.0-macos-x86_64.tar.gz"
+    sha256 "e363b5462a38858297a78c660239136e79f85fcf86f8c7a5b9761ff3f84fe274"
   end
 
   def install
@@ -24,7 +24,7 @@ class Swiftforge < Formula
   end
 
   test do
-    assert_equal "v0.1.0".delete_prefix("v"), shell_output("#{bin}/swiftforge --version").strip
+    assert_equal "v0.2.0".delete_prefix("v"), shell_output("#{bin}/swiftforge --version").strip
     assert_match "swift-concurrency", shell_output("#{bin}/swiftforge skills list --json")
   end
 end
